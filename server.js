@@ -607,6 +607,22 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ─── /debug-lead ──────────────────────────────────────────────────────────
+  // מחזיר נתונים גולמיים מה-API עבור ליד לפי id או שם (לצורך debug)
+  if (req.url?.startsWith('/debug-lead')) {
+    try {
+      const urlDL = new URL(req.url, 'http://localhost');
+      const itemId = urlDL.searchParams.get('id') || '13672665691'; // ברירת מחדל: אור
+      const q = `{ items(ids: [${itemId}]) { id name created_at column_values(ids: ["lead_status","date_mm00ds06","pulse_log_mkvd2khb","color_mkvd5y1g","lead_phone"]) { id text } updates(limit: 10) { id body created_at } } }`;
+      const r = await fetchMonday(q);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(r.data?.items?.[0] || { error: 'not found' }, null, 2));
+    } catch(e) {
+      res.writeHead(500); res.end(JSON.stringify({ error: e.message }));
+    }
+    return;
+  }
+
   // ─── /comm ────────────────────────────────────────────────────────────────
   if (req.url?.startsWith('/comm')) {
     try {
@@ -638,10 +654,14 @@ const server = http.createServer(async (req, res) => {
           }
         }
       }`;
+      // סננים רק קבוצות "פעילות" ב-StepUp — פגישות עתידיות + נמכר ליווי
+      // "בוצעה פגישה, לא נמכר" ו"פגישות שבוטלו" לא נספרים כ"עברו" — ליד חדש בשמם צריך להופיע
       const stepupQueryComm = `{
         boards(ids: 9950584665) {
-          items_page(limit: 500) {
-            items { id name }
+          groups(ids: ["topics", "group_mkvdgsnn"]) {
+            items_page(limit: 500) {
+              items { id name }
+            }
           }
         }
       }`;
@@ -659,7 +679,7 @@ const server = http.createServer(async (req, res) => {
 
       // סנן החוצה מי שנמצא כבר בלוח StepUp — הם לא "נקבעה שיחה" אלא שלב הבא
       // השוואה גמישה: שם מלא OR שם פרטי+שם משפחה ראשון (מונע אי-התאמה בגלל איות שונה)
-      const stepupItemsForComm = stepupResComm.data?.boards?.[0]?.items_page?.items || [];
+      const stepupItemsForComm = (stepupResComm.data?.boards?.[0]?.groups || []).flatMap(g => g.items_page?.items || []);
       const stepupFullNames = new Set(stepupItemsForComm.map(i => i.name.trim().toLowerCase()));
       const stepupFirstLastNames = new Set(
         stepupItemsForComm.map(i => {
