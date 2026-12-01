@@ -1,877 +1,1113 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>לוח בקרה — ניר</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap');
-*{box-sizing:border-box;margin:0;padding:0;}
-:root{--bg:#f4f5f7;--bg2:#fff;--bg3:#eef0f3;--border:#e2e5ea;--text:#1a1d23;--text2:#6b7280;--text3:#9ca3af;--green:#16a34a;--green-bg:#dcfce7;--green-b:#bbf7d0;--blue:#2563eb;--blue-bg:#dbeafe;--blue-b:#bfdbfe;--amber:#d97706;--amber-bg:#fef3c7;--purple:#7c3aed;--purple-bg:#ede9fe;--red:#dc2626;--red-bg:#fee2e2;--red-b:#fecaca;}
-body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 24px;}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
-.header-title{font-size:22px;font-weight:700;}
-.header-sub{font-size:13px;color:var(--text2);margin-top:2px;}
-.header-right{display:flex;align-items:center;gap:10px;}
-.live-badge{display:flex;align-items:center;gap:5px;background:var(--green-bg);border:1px solid var(--green-b);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--green);}
-.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
-.updated{font-size:12px;color:var(--text3);}
-.btn{background:var(--bg2);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Heebo',sans-serif;}
-.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
-.tab{padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid var(--border);color:var(--text2);background:var(--bg2);font-family:'Heebo',sans-serif;font-weight:500;}
-.tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
-.tab.cal-tab.active{background:#0891b2;border-color:#0891b2;}
-.date-range{display:inline-flex;align-items:center;gap:6px;background:var(--blue-bg);border:1px solid var(--blue-b);border-radius:8px;padding:5px 12px;font-size:12px;color:var(--blue);margin-bottom:16px;}
-.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px;}
-.mc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
-.mc-label{font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:500;}
-.mc-value{font-size:28px;font-weight:700;line-height:1;}
-.mc-sub{font-size:11px;margin-top:5px;font-weight:500;}
-.c-green{color:var(--green);}.c-blue{color:var(--blue);}.c-amber{color:var(--amber);}.c-purple{color:var(--purple);}.c-text2{color:var(--text2);}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
-.card-title{font-size:11px;color:var(--text2);margin-bottom:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
-.funnel{display:flex;flex-direction:column;gap:5px;}
-.funnel-step{border-radius:8px;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;}
-.funnel-label{font-size:13px;font-weight:600;}
-.funnel-right{display:flex;align-items:center;gap:8px;}
-.funnel-num{font-size:16px;font-weight:700;}
-.funnel-pct{font-size:11px;opacity:.8;}
-.funnel-arr{font-size:9px;color:var(--text3);text-align:center;}
-.funnel-active{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;margin-top:2px;}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th{text-align:right;color:var(--text3);font-weight:500;padding:6px 4px;border-bottom:1px solid var(--border);font-size:11px;}
-td{padding:7px 4px;color:var(--text);border-bottom:1px solid var(--bg3);}
-tr:last-child td{border-bottom:none;}
-.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;}
-.src-bar-wrap{height:3px;background:var(--border);border-radius:2px;margin-top:4px;}
-.src-bar{height:100%;border-radius:2px;}
-.months-grid{display:grid;gap:10px;margin-bottom:12px;}
-.month-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
-.month-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-.month-name{font-size:14px;font-weight:700;}
-.month-dates{font-size:11px;color:var(--text3);}
-.month-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;}
-.month-metric-val{font-size:18px;font-weight:700;}
-.month-metric-lbl{font-size:10px;color:var(--text2);margin-top:1px;}
-.err{background:var(--red-bg);border:1px solid var(--red-b);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--red);margin-bottom:14px;}
-.cal-controls{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
-.cal-controls input[type=date]{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px;font-family:'Heebo',sans-serif;background:var(--bg2);color:var(--text);}
-.cal-search{border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;font-family:'Heebo',sans-serif;background:var(--bg2);color:var(--text);min-width:160px;direction:rtl;text-align:right;unicode-bidi:bidi-override;}
-.cal-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
-.cal-metric{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-align:center;}
-.cal-metric-val{font-size:28px;font-weight:700;}
-.cal-metric-lbl{font-size:12px;color:var(--text2);margin-top:4px;font-weight:500;}
-.cal-table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
-.type-ליווי{background:#dbeafe;color:#1d4ed8;}
-.type-step-up{background:#fee2e2;color:#dc2626;}
-.type-ייעוץ{background:#fef3c7;color:#b45309;}
-.type-שירות{background:#dcfce7;color:#15803d;}
-.type-אחר{background:var(--bg3);color:var(--text2);}
-.client-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px;}
-.client-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bg3);}
-.client-row:last-child{border-bottom:none;}
-.client-name{font-weight:600;font-size:14px;}
-.client-stats{display:flex;gap:16px;}
-.client-stat{text-align:center;}
-.client-stat-val{font-weight:700;font-size:16px;}
-.client-stat-lbl{font-size:10px;color:var(--text3);}
-.custom-range{display:flex;gap:8px;align-items:center;margin-right:8px;}
-.custom-range input[type=date]{border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px;font-family:'Heebo',sans-serif;background:var(--bg2);color:var(--text);}
-.journey-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
-.journey-table th{text-align:right;color:var(--text3);font-weight:500;padding:8px 6px;border-bottom:2px solid var(--border);font-size:11px;white-space:nowrap;}
-.journey-table td{padding:8px 6px;border-bottom:1px solid var(--bg3);vertical-align:top;overflow:hidden;text-overflow:ellipsis;}
-.journey-table tr:last-child td{border-bottom:none;}
-.journey-table tr:hover td{background:#fafafa;}
-.step-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;}
-.step-done{background:#16a34a;}.step-none{background:#e5e7eb;}
-.call-chip{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;margin:1px;}
-.section-header{background:var(--bg3);padding:10px 16px;font-weight:700;font-size:13px;border-radius:8px;margin:16px 0 8px;}
-</style>
-</head>
-<body>
-<div id="app">
-  <div class="header">
-    <div>
-      <div class="header-title">לוח בקרה — ניר</div>
-      <div class="header-sub" id="sub" style="display:none"></div>
-    </div>
-    <div class="header-right">
-      <div class="live-badge"><div class="live-dot"></div>זמן אמת</div>
-      <span class="updated" id="upd"></span>
-      <button class="btn" onclick="reload()">⟳ רענן</button>
-    </div>
-  </div>
-  <div class="tabs" id="mainTabs">
-    <button class="tab active" onclick="go('today',this)">היום</button>
-    <button class="tab" onclick="go('week',this)">שבוע</button>
-    <button class="tab" onclick="go('month',this)">חודש זה</button>
-    <button class="tab" onclick="go('compare',this)">השוואת חודשים</button>
-    <button class="tab" id="customTab" onclick="go('custom',this)">📆 טווח מותאם</button>
-    <div class="custom-range" id="customRangeInputs" style="display:none">
-      <input type="date" id="cfrom" onchange="applyCustomIfReady()">
-      <span style="color:var(--text3);font-size:12px">עד</span>
-      <input type="date" id="cto" onchange="applyCustomIfReady()">
-      <button class="btn" style="background:var(--blue);color:#fff;border-color:var(--blue);padding:5px 10px;font-size:12px" onclick="applyCustom()">הצג</button>
-    </div>
-    <button class="tab" onclick="go('comm',this)">📞 תקשורת</button>
-    <button class="tab cal-tab" onclick="go('calendar',this)">📅 יומן פגישות</button>
-    <button class="tab" style="background:#fff7ed;border-color:#fed7aa;color:#c2410c" onclick="go('journey',this)">🗺️ מסע ליד</button>
-  </div>
-  <div class="tabs" id="calTabs" style="display:none">
-    <button class="tab cal-tab active" onclick="setCalRange(this.dataset.r)" data-r="today">היום</button>
-    <button class="tab cal-tab" onclick="setCalRange(this.dataset.r)" data-r="week">שבוע זה</button>
-    <button class="tab cal-tab" onclick="setCalRange(this.dataset.r)" data-r="month">חודש זה</button>
-    <button class="tab cal-tab" onclick="setCalRange(this.dataset.r)" data-r="year">מתחילת השנה</button>
-    <button class="tab" onclick="go('today',document.querySelector('#mainTabs .tab'))">← חזור לדשבורד</button>
-  </div>
-  <div class="date-range" id="dr" style="display:none"></div>
-  <div id="err" class="err" style="display:none"></div>
-  <div id="content"></div>
-</div>
-<script>
-const PROXY_URL='/data';
-const SRC=[
-  {key:'אתר',label:'אתר',color:'#2563eb',bg:'#dbeafe'},
-  {key:'דף נחיתה פיסגה',label:'פסגה',color:'#7c3aed',bg:'#ede9fe'},
-  {key:'voicenter',label:'Voicenter',color:'#d97706',bg:'#fef3c7'},
-  {key:'WhatsApp',label:'WhatsApp',color:'#16a34a',bg:'#dcfce7'},
-  {key:'Calendly',label:'Calendly',color:'#0891b2',bg:'#cffafe'},
-  {key:'שונות',label:'שונות',color:'#6b7280',bg:'#f3f4f6'},
-  {key:'פיסגה עסקי',label:'פיסגה עסקי',color:'#15803d',bg:'#bbf7d0'},
-];
-const ADV=['נקבעה שיחה','רלוונטי-העבר למכירות','פולאו-אפ','פגישת StepUp','נמכר ליווי'];
-const MO=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const http = require('http');
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
+const MONDAY_TOKEN = process.env.MONDAY_TOKEN || '';
+const PORT = process.env.PORT || 3000;
 
-// ── State ──────────────────────────────────────────────────────────────────
-let range='today', data={}, calEvents=[], calClientFilter='';
-let calFrom='', calTo='', customFrom='', customTo='';
-let calSortAsc=false, calDuration=0;
-let totalActiveCoaching=0;
+const CALENDAR_CREDS = process.env.GOOGLE_CREDENTIALS ? JSON.parse(process.env.GOOGLE_CREDENTIALS) : null;
+const CALENDAR_ID = process.env.CALENDAR_ID || 'nirzer2022@gmail.com';
+const CALENDAR_ID_STEPUP = '3fafd7868d8f30ef280cf29ecbd74ef79f75ba465c6c0b488145246726bae0e7@group.calendar.google.com';
+const CALENDAR_ID_CONSULT = '96776edd0002b6adf80277d291cc40ca40f5c49b0e37f390226ca1758fc4055a@group.calendar.google.com';
 
-// FIX: שמות לקוחות פעילים — נטען מ-/coaching, לא מ-data.coaching
-// משמש לסינון טאב יומן: ליווי/STEP-UP מסוננים, ייעוץ/שירות תמיד מוצגים
-let activeClientNames = new Set();
+const BOARDS = {
+  leads:    { id: 9949694708, cols: ['lead_status', 'color_mkvd5y1g', 'date_mm00ds06'] },
+  sales:    { id: 9949694887, cols: ['deal_stage', 'date_mm00jx0c', 'color_mkvdnz23'] },
+  stepup:   { id: 9950584665, cols: ['lead_status', 'date4', 'dropdown_mm3w3bgt', 'lookup_mm2pqfs3'] },
+  coaching: { id: 9949694755, cols: ['status', 'numeric_mky8ze04', 'lookup_mm2pjncc'] },
+  sessions: { id: 9950821064, cols: ['status'] },
+};
 
-const fd=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
-const toISO=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;};
-const gv=(item,col)=>item.column_values?.find(c=>c.id===col)?.text||'';
-
-function getDate(item,col){
-  if(col){const v=gv(item,col);if(v&&v.trim())return new Date(v.replace(' ','T'));return null;}
-  return item.created_at?new Date(item.created_at):null;
-}
-
-function normSource(s){
-  if(s==='Google'||s==='Facebook') return 'דף נחיתה פיסגה';
-  return s;
-}
-
-function filter(items,r,col){
-  const now=new Date();let s,e2;
-  if(r==='today'){s=new Date(now);s.setHours(0,0,0,0);}
-  else if(r==='week'){s=new Date(now);s.setDate(now.getDate()-6);s.setHours(0,0,0,0);}
-  else if(r==='month'){s=new Date(now.getFullYear(),now.getMonth(),1);}
-  else if(r==='custom'&&customFrom&&customTo){
-    s=new Date(customFrom);s.setHours(0,0,0,0);
-    e2=new Date(customTo);e2.setHours(23,59,59);
-    return items.filter(i=>{const d=getDate(i,col);return d&&d>=s&&d<=e2;});
+function mondayQuery(boardId, cols, cursor, groupId) {
+  const colsStr = cols.map(c => `"${c}"`).join(', ');
+  if (cursor) {
+    return `{ next_items_page(limit: 500, cursor: "${cursor}") { cursor items { name column_values(ids: [${colsStr}]) { id text } created_at } } }`;
   }
-  else return [];
-  return items.filter(i=>{const d=getDate(i,col);return d&&d>=s;});
-}
-
-function label(r){
-  const n=new Date();
-  if(r==='today')return'היום · '+fd(n);
-  if(r==='week'){const s=new Date(n);s.setDate(n.getDate()-6);return fd(s)+' — '+fd(n);}
-  if(r==='month'){const s=new Date(n.getFullYear(),n.getMonth(),1);return MO[n.getMonth()]+' '+n.getFullYear()+' · '+fd(s)+' — '+fd(n);}
-  if(r==='compare')return'השוואה בין חודשים · '+n.getFullYear();
-  if(r==='comm')return'פעילות תקשורת';
-  if(r==='calendar')return'יומן פגישות';
-  if(r==='custom'&&customFrom&&customTo){var f=new Date(customFrom),t=new Date(customTo);return fd(f)+' — '+fd(t);}
-  return 'טווח מותאם';
-}
-
-function setDR(r){
-  const dr=document.getElementById('dr');
-  if(r==='calendar'||r==='comm'||r==='journey'){dr.style.display='none';return;}
-  dr.style.display='inline-flex';
-  dr.textContent='📅 '+label(r);
-}
-
-async function load(){
-  document.getElementById('sub').textContent='טוען...';
-  try{
-    const res=await fetch(PROXY_URL);
-    const j=await res.json();
-    if(!j.ok)throw new Error(j.error);
-    data=j.data;
-    document.getElementById('err').style.display='none';
-    if(range!=='calendar'&&range!=='journey'&&range!=='comm')render();
-    document.getElementById('upd').textContent='עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
-  }catch(e){
-    document.getElementById('err').style.display='block';
-    document.getElementById('err').textContent='שגיאה: '+e.message;
-    document.getElementById('sub').textContent='שגיאה';
+  if (groupId) {
+    return `{ boards(ids: ${boardId}) { groups(ids: ["${groupId}"]) { items_page(limit: 500) { cursor items { name column_values(ids: [${colsStr}]) { id text } created_at } } } } }`;
   }
+  return `{ boards(ids: ${boardId}) { items_page(limit: 500) { cursor items { name column_values(ids: [${colsStr}]) { id text } created_at } } } }`;
 }
 
-function reload(){
-  if(range==='calendar')loadCalendar();
-  else if(range==='comm')commTab();
-  else if(range==='journey')journeyTab();
-  else load();
-}
-
-function go(r,el){
-  document.querySelectorAll('#mainTabs .tab, #mainTabs button').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  range=r;
-  setDR(r);
-  var customInputs=document.getElementById('customRangeInputs');
-  if(customInputs)customInputs.style.display=(r==='custom')?'flex':'none';
-  var mainTabs=document.getElementById('mainTabs');
-  var calTabs=document.getElementById('calTabs');
-  if(r==='calendar'){
-    if(mainTabs)mainTabs.style.display='none';
-    if(calTabs)calTabs.style.display='flex';
-    renderCalendarShell();loadCalendar();
-  } else if(r==='journey'){
-    if(mainTabs)mainTabs.style.display='flex';
-    if(calTabs)calTabs.style.display='none';
-    journeyTab();
-  } else if(r==='comm'){
-    if(mainTabs)mainTabs.style.display='flex';
-    if(calTabs)calTabs.style.display='none';
-    commTab();
-  } else {
-    if(mainTabs)mainTabs.style.display='flex';
-    if(calTabs)calTabs.style.display='none';
-    if(r==='custom'&&(!customFrom||!customTo)){
-      document.getElementById('content').innerHTML='<div class="card" style="padding:20px"><div class="card-title">בחר טווח תאריכים ולחץ הצג</div></div>';
-      return;
+async function fetchAllItemsFromGroup(boardId, cols, groupId) {
+  const items = [];
+  let cursor = null;
+  let page = 0;
+  do {
+    const query = mondayQuery(boardId, cols, cursor, cursor ? null : groupId);
+    const res = await fetchMonday(query);
+    let pageData;
+    if (cursor) {
+      pageData = res.data?.next_items_page;
+    } else {
+      pageData = res.data?.boards?.[0]?.groups?.[0]?.items_page;
     }
-    render();
-  }
+    if (!pageData) break;
+    items.push(...(pageData.items || []));
+    cursor = pageData.cursor || null;
+    page++;
+  } while (cursor && page < 10);
+  return items;
 }
 
-function applyCustomIfReady(){
-  var f=document.getElementById('cfrom'),t=document.getElementById('cto');
-  if(f&&t&&f.value&&t.value){customFrom=f.value;customTo=t.value;}
+async function fetchAllItems(boardId, cols) {
+  const items = [];
+  let cursor = null;
+  let page = 0;
+  do {
+    const query = mondayQuery(boardId, cols, cursor);
+    const res = await fetchMonday(query);
+    let pageData;
+    if (cursor) {
+      pageData = res.data?.next_items_page;
+    } else {
+      pageData = res.data?.boards?.[0]?.items_page;
+    }
+    if (!pageData) break;
+    items.push(...(pageData.items || []));
+    cursor = pageData.cursor || null;
+    page++;
+  } while (cursor && page < 10); // מקסימום 5000 פריטים
+  return items;
 }
 
-function applyCustom(){
-  var f=document.getElementById('cfrom'),t=document.getElementById('cto');
-  if(!f||!t||!f.value||!t.value){alert('בחר תאריך התחלה וסיום');return;}
-  customFrom=f.value;customTo=t.value;setDR('custom');render();
+function fetchMonday(query) {
+  return new Promise((resolve, reject) => {
+    const data = JSON.stringify({ query });
+    const options = {
+      hostname: 'api.monday.com',
+      path: '/v2/',
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': MONDAY_TOKEN,
+        'Content-Length': Buffer.byteLength(data),
+      }
+    };
+    const req = https.request(options, res => {
+      let body = '';
+      res.on('data', chunk => body += chunk);
+      res.on('end', () => {
+        try { resolve(JSON.parse(body)); }
+        catch(e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.write(data);
+    req.end();
+  });
 }
 
-function getRangeDates(r){
-  const now=new Date();
-  if(r==='today'){const s=new Date(now);s.setHours(0,0,0,0);const e=new Date(now);e.setHours(23,59,59);return{from:toISO(s),to:toISO(e)};}
-  if(r==='week'){const s=new Date(now);s.setDate(now.getDate()-6);s.setHours(0,0,0,0);return{from:toISO(s),to:toISO(now)};}
-  if(r==='month'){const s=new Date(now.getFullYear(),now.getMonth(),1);return{from:toISO(s),to:toISO(now)};}
-  if(r==='custom'&&customFrom&&customTo){return{from:customFrom,to:customTo};}
-  const s=new Date(now.getTime()-365*24*60*60*1000);return{from:toISO(s),to:toISO(now)};
-}
+async function getAllData() {
+  const results = await Promise.all(
+    Object.entries(BOARDS).map(async ([key, b]) => {
+      const items = await fetchAllItems(b.id, b.cols);
+      return [key, items];
+    })
+  );
+  const data = Object.fromEntries(results);
 
-// ── FIX: render משתמש ב-/stats — מקור ספירה אחיד ──────────────────────────
-async function render(){
-  document.getElementById('sub').textContent=label(range);
-  if(range==='compare'){cmp();return;}
-  if(range==='comm'){commTab();return;}
-  if(range==='journey'){journeyTab();return;}
-
-  const dates=getRangeDates(range);
-
-  // טעינה ראשונית — placeholder
-  const L=filter(data.leads||[],range,'date_mm00ds06');
-  const sm={};SRC.forEach(s=>sm[s.key]={c:0,a:0,su:0,sold:0});
-  L.forEach(i=>{const s=normSource(gv(i,'color_mkvd5y1g'));if(!sm[s])sm[s]={c:0,a:0,su:0,sold:0};sm[s].c++;});
-
-  document.getElementById('content').innerHTML=
-    '<div class="metrics" id="mainMetrics">'+
-    '<div class="mc"><div class="mc-label">יצרו קשר</div><div class="mc-value c-blue" id="mContact">...</div><div class="mc-sub c-text2">כניסות</div></div>'+
-    '<div class="mc"><div class="mc-label">שיחת ייעוץ</div><div class="mc-value c-green" id="mAdv">...</div><div class="mc-sub c-green" id="mAdv2"></div></div>'+
-    '<div class="mc"><div class="mc-label">פגישת STEP-UP</div><div class="mc-value c-amber" id="mSu">...</div><div class="mc-sub c-amber" id="mSu2"></div></div>'+
-    '<div class="mc"><div class="mc-label">רכישת ליווי</div><div class="mc-value c-purple" id="mSold">...</div><div class="mc-sub c-purple" id="mSold2"></div></div>'+
-    '<div class="mc"><div class="mc-label">פגישות ליווי</div><div class="mc-value c-text2" id="metricDone">...</div><div class="mc-sub c-text2">בוצעו בטווח</div></div>'+
-    '</div>'+
-    '<div class="row2">'+
-    '<div class="card"><div class="card-title">משפך המרה</div><div id="funnelDiv">טוען...</div></div>'+
-    '<div class="card"><div class="card-title">פירוט מקורות</div>'+srcTable(sm,0,{},{})+'</div>'+
-    '</div>'+
-    '<div class="card" style="margin-bottom:12px"><div class="card-title">ליוויים פעילים</div>'+coach('/coaching?from='+dates.from+'&to='+dates.to)+'</div>';
-
-  // FIX: /stats — מקור אחיד לכל המספרים (יומן + מאנדיי, אותו טווח)
-  try{
-    const res=await fetch('/stats?from='+dates.from+'&to='+dates.to);
-    const j=await res.json();
-    if(!j.ok)throw new Error(j.error);
-
-    const contact=j.leads;
-    const adv=j.advCount;
-    const su=j.stepupCount;
-    const sold=j.sold;
-    const coaching=j.coachingCount;
-
-    const c1=contact>0?Math.round(adv/contact*100):0;
-    const c2=adv>0?Math.round(su/adv*100):0;
-    const c3=su>0?Math.round(sold/su*100):0;
-
-    // עדכן כרטיסיות
-    var el;
-    el=document.getElementById('mContact');if(el)el.textContent=contact;
-    el=document.getElementById('mAdv');if(el)el.textContent=adv;
-    el=document.getElementById('mAdv2');if(el)el.textContent=c1+'% המרה';
-    el=document.getElementById('mSu');if(el)el.textContent=su;
-    el=document.getElementById('mSu2');if(el)el.textContent=c2+'% מהשיחות';
-    el=document.getElementById('mSold');if(el)el.textContent=sold;
-    el=document.getElementById('mSold2');if(el)el.textContent=c3+'% מ-STEP-UP';
-    el=document.getElementById('metricDone');if(el)el.textContent=coaching;
-
-    // עדכן פירוט מקורות — עכשיו שיש contact
-    // בנה מפת מקורות מחדש עם הנתונים המלאים
-    const smFull={};SRC.forEach(s=>smFull[s.key]={c:0,a:0,su:0,sold:0});
-    L.forEach(i=>{const s=normSource(gv(i,'color_mkvd5y1g'));if(!smFull[s])smFull[s]={c:0,a:0,su:0,sold:0};smFull[s].c++;if(ADV.includes(gv(i,'lead_status')))smFull[s].a++;});
-    var srcEl=document.querySelector('.card .card-title + table');
-    if(srcEl&&srcEl.parentElement){srcEl.parentElement.innerHTML='<div class="card-title">פירוט מקורות</div>'+srcTable(smFull,contact,j.stepupBySource||{},j.soldBySource||{});}
-
-    // עדכן משפך
-    el=document.getElementById('funnelDiv');if(el)el.innerHTML=funnel(contact,adv,su,sold);
-
-  }catch(e){
-    var el=document.getElementById('mContact');if(el)el.textContent='?';
-    el=document.getElementById('mAdv');if(el)el.textContent='?';
-    el=document.getElementById('mSu');if(el)el.textContent='?';
-    el=document.getElementById('mSold');if(el)el.textContent='?';
-    console.error('/stats error:',e.message);
-  }
-}
-
-function funnel(contact,adv,su,sold){
-  const steps=[
-    {n:'יצרו קשר',v:contact,bg:'#dbeafe',t:'#1d4ed8',w:100},
-    {n:'שיחת ייעוץ',v:adv,bg:'#dcfce7',t:'#15803d',w:82},
-    {n:'פגישת STEP-UP',v:su,bg:'#fef3c7',t:'#b45309',w:66},
-    {n:'רכישת ליווי',v:sold,bg:'#ede9fe',t:'#6d28d9',w:46},
+  // שלוף לידים מכל הקבוצות הנוספות ואחד
+  const extraGroups = [
+    // בורד לידים
+    { boardId: 9949694708, groupId: 'topics',          cols: BOARDS.leads.cols },
+    { boardId: 9949694708, groupId: 'group_mkvdgh99',  cols: BOARDS.leads.cols },
+    { boardId: 9949694708, groupId: 'group_mkvdf40s',  cols: BOARDS.leads.cols },
+    // בורד מכירות
+    { boardId: 9949694887, groupId: 'topics',          cols: BOARDS.sales.cols },
+    { boardId: 9949694887, groupId: 'group_mm00znzx',  cols: BOARDS.sales.cols },
+    { boardId: 9949694887, groupId: 'group_mkvdygwq',  cols: BOARDS.sales.cols },
+    { boardId: 9949694887, groupId: 'group_mkvdkfy5',  cols: BOARDS.sales.cols },
+    { boardId: 9949694887, groupId: 'group_mkvdp5xy',  cols: BOARDS.sales.cols },
+    { boardId: 9949694887, groupId: 'closed',          cols: BOARDS.sales.cols },
+    // בורד STEP-UP
+    { boardId: 9950584665, groupId: 'topics',          cols: BOARDS.stepup.cols },
+    { boardId: 9950584665, groupId: 'group_mm00znzx',  cols: BOARDS.stepup.cols },
+    { boardId: 9950584665, groupId: 'group_mkvdgsnn',  cols: BOARDS.stepup.cols },
+    { boardId: 9950584665, groupId: 'group_mkvdy8rm',  cols: BOARDS.stepup.cols },
+    { boardId: 9950584665, groupId: 'group_mkvdjhsc',  cols: BOARDS.stepup.cols },
+    { boardId: 9950584665, groupId: 'group_title',     cols: BOARDS.stepup.cols },
   ];
-  let h='<div class="funnel">';
-  steps.forEach(function(s,i){
-    const p=contact>0?Math.round(s.v/contact*100):0;
-    const cv=i>0&&steps[i-1].v>0?' · '+Math.round(s.v/steps[i-1].v*100)+'% מהשלב הקודם':'';
-    if(i>0)h+='<div class="funnel-arr">▼</div>';
-    h+='<div class="funnel-step" style="background:'+s.bg+';width:'+s.w+'%">'+
-       '<span class="funnel-label" style="color:'+s.t+'">'+s.n+'</span>'+
-       '<span class="funnel-right"><span class="funnel-num" style="color:'+s.t+'">'+s.v+'</span>'+
-       '<span class="funnel-pct" style="color:'+s.t+'">'+p+'%'+cv+'</span></span></div>';
-  });
-  h+='<div class="funnel-arr">▼</div>'+
-     '<div class="funnel-active"><span class="funnel-label" style="color:#15803d">ליוויים פעילים כעת</span>'+
-     '<span class="funnel-right"><span class="funnel-num c-green" id="funnelActiveCount">'+totalActiveCoaching+'</span></span></div></div>';
-  return h;
-}
-
-function srcTable(sm,total,sbs,soldBS){
-  sbs=sbs||{};
-  soldBS=soldBS||{};
-  let rows='';
-  SRC.forEach(function(s){
-    const d=sm[s.key]||{c:0,a:0,su:0,sold:0};
-    const pt=total>0?Math.round(d.c/total*100):0;
-    const pa=d.c>0?Math.round(d.a/d.c*100):0;
-    const suCount=sbs[s.key]||0;
-    const soldCount=soldBS[s.key]||0;
-    const cv=d.c>0?Math.round(soldCount/d.c*100):0;
-    const cc=cv>=30?'color:#16a34a;background:#dcfce7':cv>=15?'color:#d97706;background:#fef3c7':'color:#dc2626;background:#fee2e2';
-    rows+='<tr>'+
-      '<td><span class="badge" style="background:'+s.bg+';color:'+s.color+'">'+s.label+'</span>'+
-      '<div class="src-bar-wrap" style="width:80px;margin-top:3px"><div class="src-bar" style="width:'+pt+'%;background:'+s.color+'"></div></div></td>'+
-      '<td style="text-align:center;font-weight:600">'+d.c+'<div style="font-size:10px;color:#9ca3af">'+pt+'%</div></td>'+
-      '<td style="text-align:center">'+d.a+'<div style="font-size:10px;color:#9ca3af">'+pa+'%</div></td>'+
-      '<td style="text-align:center;font-weight:600;color:#d97706">'+suCount+'<div style="font-size:10px;color:#9ca3af">'+(d.c>0?Math.round(suCount/d.c*100):0)+'%</div></td>'+
-      '<td style="text-align:center;font-weight:700;color:#7c3aed">'+soldCount+'<div style="font-size:10px;color:#9ca3af">'+(suCount>0?Math.round(soldCount/suCount*100):0)+'% מ-S-UP</div></td>'+
-      '<td style="text-align:center"><span class="badge" style="'+cc+'">'+cv+'%</span></td></tr>';
-  });
-  return '<table><tr><th>מקור</th><th style="text-align:center">קשר</th><th style="text-align:center">ייעוץ</th><th style="text-align:center">STEP-UP</th><th style="text-align:center">ליווי</th><th style="text-align:center">המרה</th></tr>'+rows+'</table>';
-}
-
-function coach(coachingUrl){
-  fetch(coachingUrl).then(function(r){return r.json();}).then(function(j){
-    var el=document.getElementById('coachingDiv');if(!el)return;
-    var metricDone=document.getElementById('metricDone');
-    // doneTotal כבר מגיע מ-/stats — לא מדרוס כאן כדי לשמור על עקביות
-    var funnelEl=document.getElementById('funnelActiveCount');
-    if(funnelEl&&j.ok)funnelEl.textContent=j.totalActive||0;
-    if(j.ok)totalActiveCoaching=j.totalActive;
-    if(!j.ok){el.innerHTML='<div style="color:#dc2626;font-size:13px">שגיאה: '+j.error+'</div>';return;}
-    if(!j.clients||!j.clients.length){el.innerHTML='<div style="color:#9ca3af;font-size:13px;text-align:center;padding:16px 0">אין ליוויים פעילים</div>';return;}
-    var h='<table style="width:100%"><tr>'+
-      '<th style="text-align:right;color:var(--text3);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--border)">שם</th>'+
-      '<th style="text-align:center;color:var(--text3);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--border)">נרכשו</th>'+
-      '<th style="text-align:center;color:var(--text3);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--border)">בוצעו</th>'+
-      '<th style="text-align:center;color:var(--text3);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--border)">יתרה</th>'+
-      '<th style="text-align:right;color:var(--text3);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--border)">התקדמות</th></tr>';
-    j.clients.forEach(function(c){
-      var remaining=c.remaining!==null?c.remaining:'?';
-      var purchased=c.purchased||0;
-      var pct=purchased>0?Math.min(100,Math.round(c.done/purchased*100)):0;
-      var barColor=c.alert?'#dc2626':pct>=75?'#d97706':'#16a34a';
-      var remColor=c.alert?'color:#dc2626;font-weight:700':'color:#16a34a;font-weight:600';
-      var rowBg=c.alert?'background:#fff5f5':'';
-      h+='<tr style="'+rowBg+';border-bottom:1px solid var(--bg3)">'+
-        '<td style="padding:10px 8px;font-weight:600;font-size:13px">'+(c.alert?'⚠️ ':'')+c.name+'</td>'+
-        '<td style="text-align:center;padding:10px 8px;font-size:13px;color:var(--text2)">'+(purchased||'?')+'</td>'+
-        '<td style="text-align:center;padding:10px 8px;font-size:14px;font-weight:700;color:#2563eb">'+c.done+'</td>'+
-        '<td style="text-align:center;padding:10px 8px;font-size:13px;'+remColor+'">'+remaining+'</td>'+
-        '<td style="padding:10px 8px;min-width:100px">'+
-        '<div style="height:6px;background:var(--bg3);border-radius:3px">'+
-        '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:3px"></div></div>'+
-        '<div style="font-size:10px;color:var(--text3);margin-top:2px">'+pct+'%</div></td></tr>';
-    });
-    el.innerHTML=h+'</table>';
-  }).catch(function(e){
-    var el=document.getElementById('coachingDiv');
-    if(el)el.innerHTML='<div style="color:#dc2626;font-size:13px">שגיאת רשת: '+e.message+'</div>';
-  });
-  return '<div id="coachingDiv" style="color:#9ca3af;font-size:13px;text-align:center;padding:8px">טוען ליוויים...</div>';
-}
-
-// ── השוואת חודשים — משתמש ב-/stats לכל חודש ──────────────────────────────
-async function cmp(){
-  const now=new Date();
-  const months=[];
-  for(let m=0;m<=now.getMonth();m++){
-    const s=new Date(now.getFullYear(),m,1);
-    const e=new Date(now.getFullYear(),m+1,0,23,59,59);
-    months.push({m,name:MO[m],s,e});
-  }
-
-  document.getElementById('content').innerHTML='<div style="text-align:center;padding:30px;color:#6b7280">טוען נתונים...</div>';
-
-  // טעינת כל החודשים במקביל מ-/stats
-  const results=await Promise.all(months.map(async function(mo){
-    try{
-      const res=await fetch('/stats?from='+toISO(mo.s)+'&to='+toISO(mo.e));
-      const j=await res.json();
-      if(!j.ok)return{...mo,c:0,a:0,su:0,sold:0};
-      return{...mo,c:j.leads,a:j.advCount,su:j.stepupCount,sold:j.sold};
-    }catch(e){
-      return{...mo,c:0,a:0,su:0,sold:0};
-    }
-  }));
-
-  // אחוזים מחושבים מתוך סך הפונים (קשר) של אותו חודש
-  const pct=function(n,d){return d>0?Math.round(n/d*100):0;};
-  const cols=results.slice();  // חודשים כעמודות — ינואר (ימין) .. האחרון (שמאל)
-  const tot=results.reduce(function(a,d){return{c:a.c+d.c,a:a.a+d.a,su:a.su+d.su,sold:a.sold+d.sold};},{c:0,a:0,su:0,sold:0});
-
-  // כותרת — חודשים
-  let head='<tr><th style="text-align:right;padding:10px 14px">מדד</th>';
-  cols.forEach(function(d){
-    const ed=d.m===now.getMonth()?fd(now):fd(d.e);
-    head+='<th style="text-align:center;padding:10px 10px">'+
-      '<div style="font-size:13px;font-weight:700;color:var(--text)">'+d.name+'</div>'+
-      '<div style="font-size:9px;color:var(--text3);font-weight:400">'+fd(d.s)+' — '+ed+'</div></th>';
-  });
-  head+='<th style="text-align:center;padding:10px 10px;background:var(--bg3)">סה"כ</th></tr>';
-
-  // בונה שורת מדד: תווית + תא לכל חודש + תא סה"כ. showPct=false לשורת הקשר
-  const buildRow=function(label,color,pick,showPct){
-    let r='<td style="text-align:right;padding:10px 14px;font-weight:700;color:'+color+'">'+label+'</td>';
-    const numCell=function(val,denom,bg){
-      const p=showPct?'<div style="font-size:10px;color:#9ca3af">'+pct(val,denom)+'%</div>':'';
-      return '<td style="text-align:center;padding:10px 10px'+(bg?';background:var(--bg3)':'')+'">'+
-        '<span style="font-size:16px;font-weight:700;color:'+color+'">'+val+'</span>'+p+'</td>';
-    };
-    cols.forEach(function(d){ r+=numCell(pick(d),d.c,false); });
-    r+=numCell(pick(tot),tot.c,true);
-    return '<tr>'+r+'</tr>';
-  };
-
-  let h='<div style="font-size:12px;color:var(--text2);margin-bottom:10px">האחוזים מחושבים מתוך סך הפונים (קשר) של אותו חודש.</div>'+
-    '<div class="card" style="padding:0;overflow-x:auto">'+
-    '<table dir="rtl" style="width:100%;min-width:'+(200+cols.length*90)+'px">'+
-    head+
-    buildRow('קשר','#2563eb',function(x){return x.c;},false)+
-    buildRow('ייעוץ','#16a34a',function(x){return x.a;},true)+
-    buildRow('STEP-UP','#d97706',function(x){return x.su;},true)+
-    buildRow('ליווי','#7c3aed',function(x){return x.sold;},true)+
-    '</table></div>';
-  document.getElementById('content').innerHTML=h;
-}
-
-// ── תקשורת ────────────────────────────────────────────────────────────────
-var commDays=14;
-function setCommSource(s){ window._commSourceFilter = s; commTab(); }
-function setCommFilter(s){
-  if (s === 'הכל') { window._commStatusFilter = ['הכל']; commTab(); return; }
-  var cur = window._commStatusFilter || ['הכל'];
-  cur = cur.filter(function(x){return x !== 'הכל';});
-  var idx = cur.indexOf(s);
-  if (idx >= 0) cur.splice(idx, 1);
-  else cur.push(s);
-  if (cur.length === 0) cur = ['הכל'];
-  window._commStatusFilter = cur;
-  commTab();
-}
-async function commTab(days){
-  if(days)commDays=days;
-  document.getElementById('content').innerHTML='<div style="text-align:center;padding:30px;color:#6b7280">טוען נתוני תקשורת...</div>';
-  try{
-    const res=await fetch('/comm?days='+commDays);
-    const j=await res.json();
-    if(!j.ok)throw new Error(j.error);
-    const leads=j.leads||[];
-    const total=leads.length;
-    const notHandled=leads.filter(l=>l.callStatus==='לא טופל').length;
-    const missed=leads.filter(l=>l.callStatus==='פספסנו').length;
-    const noAnswer=leads.filter(l=>l.callStatus==='לא ענה').length;
-    const handled=leads.filter(l=>l.callStatus==='טופל').length;
-    const booked=leads.filter(l=>l.callStatus==='נקבעה שיחה').length;
-    const statusColor={
-      'טופל':'background:#dcfce7;color:#15803d',
-      'נקבעה שיחה':'background:#dbeafe;color:#1d4ed8',
-      'שיחה קצרה':'background:#fef3c7;color:#b45309',
-      'לא ענה':'background:#fee2e2;color:#dc2626',
-      'פספסנו':'background:#fee2e2;color:#dc2626',
-      'לא טופל':'background:#f3f4f6;color:#6b7280',
-      'לא ידוע':'background:#f3f4f6;color:#6b7280',
-    };
-    const btnStyle=(d)=>commDays===d?'background:#2563eb;color:#fff;border-color:#2563eb':'';
-    // פילטר סטטוס — כולל "מכירות" כסינון מקור
-    const allStatuses = ['הכל','לא טופל','נקבעה שיחה','לא ענה','שיחה קצרה','פספסנו','טופל','מכירות'];
-    const commStatusFilter = window._commStatusFilter || ['הכל'];
-    const filteredLeads = commStatusFilter.includes('הכל') ? leads
-      : commStatusFilter.includes('מכירות') ? leads.filter(function(l){return l.fromSales;})
-      : leads.filter(function(l){return commStatusFilter.includes(l.callStatus);});
-
-    let html=
-      '<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">'+
-      '<button class="btn" style="'+btnStyle(7)+'" onclick="commTab(7)">שבוע אחרון</button>'+
-      '<button class="btn" style="'+btnStyle(14)+'" onclick="commTab(14)">שבועיים</button>'+
-      '<button class="btn" style="'+btnStyle(30)+'" onclick="commTab(30)">חודש אחרון</button>'+
-      '<button class="btn" style="'+btnStyle(60)+'" onclick="commTab(60)">60 יום</button>'+
-      '</div>'+
-      '<div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">'+
-      allStatuses.map(function(s){
-        var active = commStatusFilter.includes(s) ? 'background:#2563eb;color:#fff;border-color:#2563eb' : '';
-        return '<button class="btn" style="'+active+'" onclick="setCommFilter(\'' + s + '\')">' + s + '</button>';
-      }).join('')+
-      '</div>'+
-      '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px">'+
-      '<div class="mc"><div class="mc-label">סה"כ לידים</div><div class="mc-value c-blue">'+total+'</div></div>'+
-      '<div class="mc"><div class="mc-label">לא טופל</div><div class="mc-value" style="color:#6b7280">'+notHandled+'</div><div style="font-size:11px;color:#9ca3af">'+(total>0?Math.round(notHandled/total*100):0)+'%</div></div>'+
-      '<div class="mc"><div class="mc-label">נקבעה שיחה</div><div class="mc-value c-blue">'+booked+'</div><div style="font-size:11px;color:#9ca3af">'+(total>0?Math.round(booked/total*100):0)+'%</div></div>'+
-      '<div class="mc"><div class="mc-label">לא ענה</div><div class="mc-value" style="color:#dc2626">'+noAnswer+'</div><div style="font-size:11px;color:#9ca3af">'+(total>0?Math.round(noAnswer/total*100):0)+'%</div></div>'+
-      '<div class="mc"><div class="mc-label">פספסנו</div><div class="mc-value" style="color:#dc2626">'+missed+'</div><div style="font-size:11px;color:#9ca3af">'+(total>0?Math.round(missed/total*100):0)+'%</div></div>'+
-      '<div class="mc"><div class="mc-label">טופל</div><div class="mc-value c-green">'+handled+'</div><div style="font-size:11px;color:#9ca3af">'+(total>0?Math.round(handled/total*100):0)+'%</div></div>'+
-      '</div>'+
-      '<div class="card"><div class="card-title">מעקב טיפול בליד נכנס</div>'+
-      '<table><tr><th>שם</th><th>טלפון</th><th>תאריך פנייה</th><th>מקור</th>'+
-      '<th style="text-align:center">שיחות</th><th>שיחה אחרונה</th><th style="text-align:center">סטטוס</th></tr>';
-    filteredLeads.forEach(function(l){
-      var sc=statusColor[l.callStatus]||'';
-      var statusCell = l.fromSales
-        ? '<span class="badge" style="background:#ede9fe;color:#7c3aed">מכירות</span>'
-        : '<span class="badge" style="'+sc+'">'+l.callStatus+'</span>';
-      html+='<tr>'+
-        '<td style="font-weight:600">'+(l.returning?'<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 5px;border-radius:4px;font-weight:600;margin-left:4px">↩ חוזר</span>':'')+l.name+'</td>'+
-        '<td style="color:var(--text2);direction:ltr;text-align:right">'+(l.phone||'—')+'</td>'+
-        '<td style="color:var(--text2)">'+l.leadDate+'</td>'+
-        '<td><span class="badge" style="background:#dbeafe;color:#1d4ed8">'+(l.source||'—')+'</span></td>'+
-        '<td style="text-align:center;font-weight:700">'+l.callCount+'</td>'+
-        '<td style="color:var(--text2);max-width:180px">'+(l.lastCallDate||'—')+(l.lastNote?'<br><span style="font-size:11px;color:var(--text2);white-space:normal;line-height:1.4">'+l.lastNote+'</span>':'')+'</td>'+
-        '<td style="text-align:center">'+statusCell+'</td></tr>';
-    });
-    html+='</table></div>';
-    document.getElementById('content').innerHTML=html;
-  }catch(e){
-    document.getElementById('content').innerHTML='<div class="err">'+e.message+'</div>';
-  }
-}
-
-// ── יומן פגישות ───────────────────────────────────────────────────────────
-function renderCalendarShell(){
-  document.getElementById('sub').textContent='יומן פגישות';
-  const now=new Date();
-  if(!calFrom)calFrom=toISO(new Date(now.getFullYear(),0,1));
-  if(!calTo){var fut=new Date(now);fut.setMonth(fut.getMonth()+3);calTo=toISO(fut);}
-  document.getElementById('content').innerHTML=
-    '<div class="cal-controls">'+
-    '<input type="date" id="calFrom" value="'+calFrom+'" onchange="calFrom=this.value">'+
-    '<span style="color:var(--text3)">עד</span>'+
-    '<input type="date" id="calTo" value="'+calTo+'" onchange="calTo=this.value">'+
-    '<button class="btn" style="background:#0891b2;color:#fff;border-color:#0891b2" onclick="loadCalendar()">טען</button>'+
-    '</div>'+
-    '<div style="display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap">'+
-    '<input type="search" id="calSearch" class="cal-search" placeholder="חיפוש לקוח...">'+
-    '<span style="color:var(--text3);font-size:12px">סנן:</span>'+
-    '<button class="btn" id="durAll" onclick="calDuration=0;renderCalendarData()">הכל</button>'+
-    '<button class="btn" id="dur20" onclick="calDuration=20;renderCalendarData()">ייעוץ</button>'+
-    '<button class="btn" id="dur30" onclick="calDuration=30;renderCalendarData()">שירות</button>'+
-    '<button class="btn" id="dur60" onclick="calDuration=60;renderCalendarData()">ליווי</button>'+
-    '<button class="btn" id="dur120" onclick="calDuration=120;renderCalendarData()">STEP-UP</button>'+
-    '</div>'+
-    '<div id="calData" style="text-align:center;padding:30px;color:#6b7280">טוען נתוני יומן...</div>';
-  document.getElementById('calSearch').addEventListener('input',function(){calClientFilter=this.value;renderCalendarData();});
-}
-
-async function loadCalendar(){
-  var fromEl=document.getElementById('calFrom'),toEl=document.getElementById('calTo');
-  if(fromEl)calFrom=fromEl.value;if(toEl)calTo=toEl.value;
-  var dataDiv=document.getElementById('calData');
-  if(dataDiv)dataDiv.innerHTML='<div style="text-align:center;padding:30px;color:#6b7280">טוען נתוני יומן...</div>';
-  try{
-    const res=await fetch('/calendar?from='+calFrom+'&to='+calTo);
-    const j=await res.json();
-    if(!j.ok)throw new Error(j.error);
-    calEvents=j.events;
-    renderCalendarData();
-  }catch(e){
-    var d2=document.getElementById('calData');
-    if(d2)d2.innerHTML='<div class="err">שגיאה: '+e.message+'</div>';
-  }
-}
-
-// טאב יומן — מציג את כל האירועים מהיומן
-// סינון לפי activeClientNames הוסר — גרם לאי-עקביות עם /stats
-function renderCalendarData(){
-  var events=calEvents.slice();
-
-  // סינון משך
-  if(calDuration>0){events=events.filter(function(e){return Math.abs(e.duration-calDuration)<=5;});}
-
-  // חיפוש — לפי תחילת שם או תחילת מילה ("דן" לא יחזיר "ירדן")
-  if(calClientFilter.trim()){
-    var q=calClientFilter.trim().toLowerCase();
-    events=events.filter(function(e){
-      var name=e.client.toLowerCase();
-      return name.startsWith(q)||name.split(' ').some(function(w){return w.startsWith(q);});
-    });
-  }
-
-  // סטטיסטיקות
-  var byType={ליווי:0,'step-up':0,ייעוץ:0,שירות:0};
-  events.forEach(function(e){if(byType[e.type]!==undefined)byType[e.type]++;});
-
-  // מעקב לקוחות ליווי
-  var clients={};
-  events.forEach(function(e){
-    if(e.type==='ליווי'||e.type==='step-up'){
-      if(!clients[e.client])clients[e.client]={ליווי:0,'step-up':0,last:''};
-      clients[e.client][e.type]++;
-      if(!clients[e.client].last||e.start>clients[e.client].last)clients[e.client].last=e.start;
-    }
-  });
-  var clientList=Object.entries(clients).sort(function(a,b){return b[1].ליווי-a[1].ליווי;});
-
-  // עדכן כפתורי סינון
-  ['durAll','dur20','dur30','dur60','dur120'].forEach(function(id,i){
-    var el=document.getElementById(id);var vals=[0,20,30,60,120];
-    if(el){el.style.background=calDuration===vals[i]?'#0891b2':'';el.style.color=calDuration===vals[i]?'#fff':'';el.style.borderColor=calDuration===vals[i]?'#0891b2':'';}
-  });
-
-  var html='<div class="cal-metrics">'+
-    '<div class="cal-metric"><div class="cal-metric-val c-blue">'+byType['ליווי']+'</div><div class="cal-metric-lbl">פגישות ליווי</div></div>'+
-    '<div class="cal-metric"><div class="cal-metric-val" style="color:#dc2626">'+byType['step-up']+'</div><div class="cal-metric-lbl">פגישות STEP-UP</div></div>'+
-    '<div class="cal-metric"><div class="cal-metric-val c-amber">'+byType['ייעוץ']+'</div><div class="cal-metric-lbl">שיחות ייעוץ</div></div>'+
-    '<div class="cal-metric"><div class="cal-metric-val c-green">'+byType['שירות']+'</div><div class="cal-metric-lbl">שיחות שירות</div></div></div>';
-
-  if(clientList.length){
-    html+='<div class="client-section"><div class="card-title" style="margin-bottom:8px">מעקב לקוחות ליווי</div>';
-    clientList.forEach(function(entry){
-      var name=entry[0],d=entry[1];
-      var last=d.last?new Date(d.last).toLocaleDateString('he-IL'):'';
-      html+='<div class="client-row"><span class="client-name">'+name+'</span>'+
-        '<div class="client-stats">'+
-        '<div class="client-stat"><div class="client-stat-val c-blue">'+d['ליווי']+'</div><div class="client-stat-lbl">ליווי</div></div>'+
-        (d['step-up']>0?'<div class="client-stat"><div class="client-stat-val" style="color:#dc2626">'+d['step-up']+'</div><div class="client-stat-lbl">STEP-UP</div></div>':'')+
-        '<div class="client-stat"><div class="client-stat-val" style="font-size:12px;color:var(--text2)">'+last+'</div><div class="client-stat-lbl">אחרונה</div></div>'+
-        '</div></div>';
-    });
-    html+='</div>';
-  }
-
-  // FIX: מיון ברירת מחדל — החדש למעלה (calSortAsc=false)
-  var sorted=events.slice().sort(function(a,b){
-    return calSortAsc?new Date(a.start)-new Date(b.start):new Date(b.start)-new Date(a.start);
-  });
-
-  html+='<div class="cal-table-wrap"><div class="card-title" style="margin-bottom:12px">כל הפגישות ('+events.length+')</div>'+
-    '<table><tr><th style="cursor:pointer;user-select:none" onclick="calSortAsc=!calSortAsc;renderCalendarData()">תאריך '+(calSortAsc?'↑':'↓')+'</th>'+
-    '<th>לקוח</th><th>אירוע</th><th style="text-align:center">סוג</th><th style="text-align:center">משך</th></tr>';
-
-  if(!sorted.length){
-    html+='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">אין תוצאות</td></tr>';
-  } else {
-    sorted.forEach(function(e){
-      html+='<tr><td>'+new Date(e.start).toLocaleDateString('he-IL')+'</td>'+
-        '<td style="font-weight:600">'+e.client+'</td>'+
-        '<td style="color:var(--text2);font-size:12px">'+e.summary+'</td>'+
-        '<td style="text-align:center"><span class="badge type-'+e.type+'">'+(e.type==='step-up'?'STEP-UP':e.type)+'</span>'+(e.zoom?' <span style="font-size:10px;color:#0891b2">📹</span>':'')+'</td>'+
-        '<td style="text-align:center;color:var(--text2)">'+e.duration+' דק\'</td></tr>';
-    });
-  }
-  html+='</table></div>';
-  var dd=document.getElementById('calData');if(dd)dd.innerHTML=html;
-}
-
-function setCalRange(r){
-  var now=new Date();
-  if(r==='today'){calFrom=toISO(now);calTo=toISO(now);}
-  else if(r==='week'){var s=new Date(now);s.setDate(now.getDate()-6);s.setHours(0,0,0,0);calFrom=toISO(s);calTo=toISO(now);}
-  else if(r==='month'){calFrom=toISO(new Date(now.getFullYear(),now.getMonth(),1));calTo=toISO(now);}
-  else if(r==='year'){calFrom=toISO(new Date(now.getFullYear(),0,1));calTo=toISO(now);}
-  var f=document.getElementById('calFrom'),t=document.getElementById('calTo');
-  if(f){f.value=calFrom;calFrom=f.value;}if(t){t.value=calTo;calTo=t.value;}
-  document.querySelectorAll('#calTabs .tab').forEach(function(btn){
-    btn.classList.remove('active');
-    if(btn.dataset.r===r)btn.classList.add('active');
-  });
-  loadCalendar();
-}
-
-// ── מסע ליד ───────────────────────────────────────────────────────────────
-var journeyFrom = '', journeyTo = '';
-
-function journeyLoad() {
-  var f = document.getElementById('jFrom');
-  var t = document.getElementById('jTo');
-  if (f && t) journeyTab(f.value, t.value);
-}
-
-async function journeyTab(from, to) {
-  const now = new Date();
-  if (!from) from = journeyFrom || (now.getFullYear() + '-05-01');
-  if (!to)   to   = journeyTo   || (now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0'));
-  journeyFrom = from; journeyTo = to;
-
-  document.getElementById('content').innerHTML =
-    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">' +
-    '<input type="date" id="jFrom" value="'+from+'" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px;font-family:Heebo,sans-serif">' +
-    '<span style="color:var(--text3)">עד</span>' +
-    '<input type="date" id="jTo" value="'+to+'" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px;font-family:Heebo,sans-serif">' +
-    '<button class="btn" style="background:#c2410c;color:#fff;border-color:#c2410c" onclick="journeyLoad()">טען</button>' +
-    '</div>' +
-    '<div style="text-align:center;padding:30px;color:#6b7280">טוען מסע לידים...</div>';
 
   try {
-    const res = await fetch('/journey?from='+from+'&to='+to);
-    const j = await res.json();
-    if (!j.ok) throw new Error(j.error);
-    const all = j.journey || [];
-
-    const sold   = all.filter(l => l.sold);
-    const unsold = all.filter(l => !l.sold);
-
-    const statusColor = {
-      'נמכר ליווי':'background:#dcfce7;color:#15803d',
-      'לא רלוונטי':'background:#fee2e2;color:#dc2626',
-      'לא נמכר':'background:#fee2e2;color:#dc2626',
-      'נקבעה שיחה':'background:#dbeafe;color:#1d4ed8',
-      'פגישת StepUp':'background:#fef3c7;color:#b45309',
-      'פולאו-אפ':'background:#fef3c7;color:#b45309',
-    };
-
-    function callSummary(calls) {
-      if (!calls.length) return '<span style="color:var(--text3)">—</span>';
-      const answered = calls.filter(c => c.answered).length;
-      const total = calls.length;
-      const lastDur = calls[calls.length-1]?.dur || 0;
-      const color = answered === 0 ? '#dc2626' : lastDur >= 3 ? '#16a34a' : '#d97706';
-      return '<span style="color:'+color+';font-weight:700">'+answered+'/'+total+'</span>' +
-             '<div style="font-size:10px;color:var(--text3)">' + (calls[calls.length-1]?.date||'') + '</div>';
-    }
-
-    function stepDot(val) {
-      return '<span class="step-dot '+(val?'step-done':'step-none')+'"></span>';
-    }
-
-    function buildTable(rows, title, color) {
-      if (!rows.length) return '';
-      let h = '<div class="section-header" style="color:'+color+'">'+title+' ('+rows.length+')</div>';
-      h += '<div class="card" style="margin-bottom:16px;padding:0;overflow-x:auto;width:100%">' +
-           '<table class="journey-table"><tr>' +
-           '<th style="width:18%">שם</th><th style="width:12%">תאריך פנייה</th><th style="width:14%">מקור</th><th style="text-align:center;width:10%">שיחות</th>' +
-           '<th style="text-align:center;width:10%">ייעוץ</th><th style="text-align:center;width:10%">STEP-UP</th>' +
-           '<th style="text-align:center;width:10%">רכישה</th><th style="width:16%">סטטוס</th></tr>';
-      rows.forEach(function(l) {
-        var sc = statusColor[l.status] || 'background:#f3f4f6;color:#6b7280';
-        var consultStr = l.consult.length
-          ? '<span style="color:#16a34a;font-weight:700">✓</span><div style="font-size:10px;color:var(--text3)">'+l.consult[0]+'</div>'
-          : '<span style="color:var(--text3)">—</span>';
-        var stepupStr = l.stepup
-          ? '<span style="color:#d97706;font-weight:700">✓</span><div style="font-size:10px;color:var(--text3)">'+l.stepup+'</div>'
-          : '<span style="color:var(--text3)">—</span>';
-        var saleStr = l.sold
-          ? '<span style="color:#7c3aed;font-weight:700">✓</span>'+(l.saleDate?'<div style="font-size:10px;color:var(--text3)">'+l.saleDate+'</div>':'')
-          : '<span style="color:var(--text3)">—</span>';
-        var salesTag = l.fromSales ? ' <span style="background:#fef9c3;color:#854d0e;font-size:9px;padding:1px 5px;border-radius:4px;font-weight:600">מכירות</span>' : '';
-        h += '<tr>' +
-          '<td style="font-weight:600;white-space:nowrap">'+l.name+salesTag+'</td>' +
-          '<td style="color:var(--text2);white-space:nowrap">'+l.leadDate+'</td>' +
-          '<td><span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:10px">'+(l.source||'—')+'</span></td>' +
-          '<td style="text-align:center">'+callSummary(l.calls)+'</td>' +
-          '<td style="text-align:center">'+consultStr+'</td>' +
-          '<td style="text-align:center">'+stepupStr+'</td>' +
-          '<td style="text-align:center">'+saleStr+'</td>' +
-          '<td><span class="badge" style="'+sc+';font-size:10px">'+(l.status||'—')+'</span></td>' +
-          '</tr>';
-      });
-      h += '</table></div>';
-      return h;
-    }
-
-    const statsHtml =
-      '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px">' +
-      '<div class="mc"><div class="mc-label">סה"כ לידים</div><div class="mc-value c-blue">'+all.length+'</div></div>' +
-      '<div class="mc"><div class="mc-label">עברו ייעוץ</div><div class="mc-value c-green">'+all.filter(l=>l.consult.length).length+'</div></div>' +
-      '<div class="mc"><div class="mc-label">עברו STEP-UP</div><div class="mc-value c-amber">'+all.filter(l=>l.stepup).length+'</div></div>' +
-      '<div class="mc"><div class="mc-label">נמכרו</div><div class="mc-value c-purple">'+sold.length+'</div></div>' +
-      '<div class="mc"><div class="mc-label">המרה כוללת</div><div class="mc-value" style="color:#7c3aed">'+(all.length?Math.round(sold.length/all.length*100):0)+'%</div></div>' +
-      '</div>';
-
-    const fromEl = document.getElementById('jFrom');
-    const toEl   = document.getElementById('jTo');
-    const controls = (fromEl && toEl) ?
-      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">' +
-      '<input type="date" id="jFrom" value="'+journeyFrom+'" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px;font-family:Heebo,sans-serif">' +
-      '<span style="color:var(--text3)">עד</span>' +
-      '<input type="date" id="jTo" value="'+journeyTo+'" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px;font-family:Heebo,sans-serif">' +
-      '<button class="btn" style="background:#c2410c;color:#fff;border-color:#c2410c" onclick="journeyLoad()">טען</button>' +
-      '</div>' : '';
-
-    document.getElementById('content').innerHTML =
-      controls + statsHtml +
-      buildTable(sold,   '🟢 נמכר ליווי',          '#15803d') +
-      buildTable(unsold, '⚪ לא נמכר / לא רלוונטי', '#6b7280');
-
+    const extraResults = await Promise.all(
+      extraGroups.map(g => fetchAllItemsFromGroup(g.boardId, g.cols, g.groupId))
+    );
+    const allExtraItems = extraResults.flat();
+    const existingNames = new Set((data.leads || []).map(i => i.name.trim().toLowerCase()));
+    allExtraItems.forEach(i => {
+      const n = i.name.trim().toLowerCase();
+      if (!existingNames.has(n)) {
+        existingNames.add(n);
+        // הוסף עם date_mm00ds06 מ-created_at אם חסר
+        if (!i.column_values?.find(c => c.id === 'date_mm00ds06' && c.text)) {
+          i.column_values = i.column_values || [];
+          i.column_values.push({ id: 'date_mm00ds06', text: i.created_at?.slice(0,16).replace('T',' ') || '' });
+          i._approxDate = true;  // תאריך פנייה משוער (created_at) — לא נספר בהשוואה החודשית
+        }
+        data.leads.push(i);
+      }
+    });
   } catch(e) {
-    document.getElementById('content').innerHTML = '<div class="err">'+e.message+'</div>';
+    console.error('Error fetching extra groups:', e.message);
   }
+
+  return data;
 }
 
-// ── טעינה ראשונית ─────────────────────────────────────────────────────────
-load();
-setInterval(load, 5*60*1000);
+function base64url(str) {
+  return Buffer.from(str).toString('base64')
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+}
 
-// FIX: טעינת שמות לקוחות פעילים מ-/coaching
-// אלה ישמשו לסינון טאב יומן (ליווי/STEP-UP בלבד)
-fetch('/coaching').then(function(r){return r.json();}).then(function(j){
-  if(!j.ok)return;
-  totalActiveCoaching=j.totalActive;
-  var el=document.getElementById('funnelActiveCount');if(el)el.textContent=j.totalActive;
-  // שמור שמות — שם מלא + שם פרטי
-  activeClientNames=new Set();
-  (j.clients||[]).forEach(function(c){
-    if(!c.name)return;
-    activeClientNames.add(c.name.trim().toLowerCase());
-    activeClientNames.add(c.name.trim().split(' ')[0].toLowerCase());
+function signJWT(payload, privateKey) {
+  const crypto = require('crypto');
+  const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const body = base64url(JSON.stringify(payload));
+  const unsigned = `${header}.${body}`;
+  const sign = crypto.createSign('RSA-SHA256');
+  sign.update(unsigned);
+  const sig = sign.sign(privateKey, 'base64')
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  return `${unsigned}.${sig}`;
+}
+
+async function getGoogleToken(creds) {
+  const now = Math.floor(Date.now() / 1000);
+  const jwt = signJWT({
+    iss: creds.client_email,
+    scope: 'https://www.googleapis.com/auth/calendar.readonly',
+    aud: 'https://oauth2.googleapis.com/token',
+    exp: now + 3600,
+    iat: now,
+  }, creds.private_key);
+
+  return new Promise((resolve, reject) => {
+    const body = `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${jwt}`;
+    const options = {
+      hostname: 'oauth2.googleapis.com',
+      path: '/token',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body) }
+    };
+    const req = https.request(options, res => {
+      let data = '';
+      res.on('data', c => data += c);
+      res.on('end', () => {
+        try { const j = JSON.parse(data); resolve(j.access_token); }
+        catch(e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.write(body);
+    req.end();
   });
-}).catch(function(){});
-</script>
-</body>
-</html>
+}
+
+async function fetchCalendarEvents(token, calendarId, timeMin, timeMax) {
+  const params = new URLSearchParams({
+    timeMin: timeMin.toISOString(),
+    timeMax: timeMax.toISOString(),
+    singleEvents: 'true',
+    orderBy: 'startTime',
+    maxResults: '2500',
+  });
+  const encodedId = encodeURIComponent(calendarId);
+  return new Promise((resolve, reject) => {
+    const options = {
+      hostname: 'www.googleapis.com',
+      path: `/calendar/v3/calendars/${encodedId}/events?${params}`,
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${token}` }
+    };
+    const req = https.request(options, res => {
+      let data = '';
+      res.on('data', c => data += c);
+      res.on('end', () => {
+        try { resolve(JSON.parse(data)); }
+        catch(e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+async function fetchAllCalendarEvents(token, calendarId, timeMin, timeMax) {
+  const allItems = [];
+  let current = new Date(timeMin);
+  while (current < timeMax) {
+    const chunkEnd = new Date(Math.min(
+      current.getTime() + 90 * 24 * 60 * 60 * 1000,
+      timeMax.getTime()
+    ));
+    const result = await fetchCalendarEvents(token, calendarId, current, chunkEnd);
+    allItems.push(...(result.items || []));
+    current = new Date(chunkEnd);
+  }
+  return { items: allItems };
+}
+
+function classifyEvent(event) {
+  const start = new Date(event.start?.dateTime || event.start?.date);
+  const end = new Date(event.end?.dateTime || event.end?.date);
+  const duration = (end - start) / 60000;
+  const summary = event.summary || '';
+  const summaryLower = summary.toLowerCase();
+
+  if (!event.start?.dateTime) return null;
+  const knownDuration = duration===20 || duration===30 || duration===60 || duration===120;
+  if (!knownDuration) return null;
+
+  if (duration !== 120 && duration !== 20) {
+    const hasDash = summary.includes(' - ') || summary.includes(' — ') || (summary.includes('-') && !summary.startsWith('-'));
+    if (!hasDash) return null;
+  }
+
+  let type = 'אחר';
+  if (duration===120) type = 'step-up';
+  else if (duration===60) type = 'ליווי';
+  else if (duration===30) type = 'שירות';
+  else if (duration===20) type = 'ייעוץ';
+
+  const isZoom = summaryLower.includes('זום') || summaryLower.includes('zoom');
+
+  const dashIdx = summary.indexOf(' - ');
+  const longDashIdx = summary.indexOf(' — ');
+  let namePart;
+  if(dashIdx > 0) {
+    namePart = summary.slice(0, dashIdx).trim();
+  } else if(longDashIdx > 0) {
+    namePart = summary.slice(0, longDashIdx).trim();
+  } else {
+    const plainDash = summary.indexOf('-');
+    if(plainDash > 0) {
+      namePart = summary.slice(0, plainDash).trim();
+    } else {
+      const andIdx = summary.indexOf(' and ');
+      namePart = andIdx > 0 ? summary.slice(0, andIdx).trim() : summary.trim();
+    }
+  }
+
+  return {
+    id: event.id,
+    summary,
+    client: namePart,
+    type,
+    zoom: isZoom,
+    duration,
+    start: start.toISOString(),
+    end: end.toISOString(),
+    date: start.toLocaleDateString('he-IL'),
+  };
+}
+
+async function getCalendarData(timeMin, timeMax) {
+  if (!CALENDAR_CREDS) throw new Error('GOOGLE_CREDENTIALS not set');
+  const token = await getGoogleToken(CALENDAR_CREDS);
+  const [r1, r2, r3] = await Promise.all([
+    fetchAllCalendarEvents(token, CALENDAR_ID, timeMin, timeMax),
+    fetchAllCalendarEvents(token, CALENDAR_ID_STEPUP, timeMin, timeMax),
+    fetchAllCalendarEvents(token, CALENDAR_ID_CONSULT, timeMin, timeMax),
+  ]);
+  const events = [
+    ...(r1.items || []).filter(e => e.status !== 'cancelled'),
+    ...(r2.items || []).filter(e => e.status !== 'cancelled'),
+    ...(r3.items || []).filter(e => e.status !== 'cancelled'),
+  ];
+  return events.map(classifyEvent).filter(e => e !== null);
+}
+
+// ─── HTTP Server ──────────────────────────────────────────────────────────────
+
+const server = http.createServer(async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') { res.writeHead(200); res.end(); return; }
+
+  // ─── /data ────────────────────────────────────────────────────────────────
+  if (req.url === '/data') {
+    try {
+      const data = await getAllData();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, data, ts: new Date().toISOString() }));
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  // ─── /calendar ────────────────────────────────────────────────────────────
+  if (req.url?.startsWith('/calendar')) {
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const from = url.searchParams.get('from');
+      const to = url.searchParams.get('to');
+      const timeMin = from ? new Date(from) : new Date(new Date().getFullYear(), 0, 1);
+      const timeMax = to ? new Date(to) : new Date();
+      timeMax.setHours(23, 59, 59);
+
+      const events = await getCalendarData(timeMin, timeMax);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, events }));
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  // ─── /coaching ────────────────────────────────────────────────────────────
+  // FIX: disambiguation של שמות — fullName תמיד מנצח firstName
+  // אירוע שנתפס על ידי fullName של לקוח A — לא נספר עבור firstName של לקוח B
+  if (req.url?.startsWith('/coaching')) {
+    try {
+      // יתרה = נרכשו - סך כל הפגישות שבוצעו אי פעם (ללא קשר לטווח הנבחר בדשבורד)
+      // תמיד טוענים שנתיים אחורה עד היום
+      const timeMin = new Date(new Date().getTime() - 2 * 365 * 24 * 60 * 60 * 1000);
+      const timeMax = new Date();
+      timeMax.setHours(23, 59, 59);
+
+      const coachingQuery = `{
+        boards(ids: 9949694755) {
+          groups(ids: ["new_group29179"]) {
+            items_page(limit: 100) {
+              items {
+                id name
+                column_values(ids: ["numeric_mky8ze04"]) { id text }
+              }
+            }
+          }
+        }
+      }`;
+      const mondayRes = await fetchMonday(coachingQuery);
+      const active = mondayRes.data?.boards?.[0]?.groups?.[0]?.items_page?.items || [];
+      const totalActive = active.length;
+
+      const token = await getGoogleToken(CALENDAR_CREDS);
+      const [r1, r2, r3] = await Promise.all([
+        fetchAllCalendarEvents(token, CALENDAR_ID, timeMin, timeMax),
+        fetchAllCalendarEvents(token, CALENDAR_ID_STEPUP, timeMin, timeMax),
+        fetchAllCalendarEvents(token, CALENDAR_ID_CONSULT, timeMin, timeMax),
+      ]);
+
+      const VALID_DURATIONS = [60];
+
+      const allEvents = [
+        ...(r1.items || []),
+        ...(r2.items || []),
+        ...(r3.items || []),
+      ].filter(e => e.status !== 'cancelled' && e.start?.dateTime);
+
+      // ── STEP 1: בנה מפת fullName → אירועים תואמים (שם מלא בלבד) ──────────
+      function eventMatchesFull(e, fullName) {
+        const title = e.summary || '';
+        const start = new Date(e.start.dateTime);
+        const end   = new Date(e.end.dateTime);
+        const duration = (end - start) / 60000;
+        if (!VALID_DURATIONS.includes(duration)) return false;
+        const hasDash = title.includes(' - ') || title.includes(' —') || /\w-\w/.test(title);
+        if (!hasDash) return false;
+        return (
+          title.startsWith(fullName + ' -') ||
+          title.startsWith(fullName + ' —') ||
+          title.startsWith(fullName + '-')
+        );
+      }
+
+      function eventMatchesFirst(e, firstName) {
+        const title = e.summary || '';
+        const start = new Date(e.start.dateTime);
+        const end   = new Date(e.end.dateTime);
+        const duration = (end - start) / 60000;
+        if (!VALID_DURATIONS.includes(duration)) return false;
+        const hasDash = title.includes(' - ') || title.includes(' —') || /\w-\w/.test(title);
+        if (!hasDash) return false;
+        return (
+          title.startsWith(firstName + ' -') ||
+          title.startsWith(firstName + ' —') ||
+          title.startsWith(firstName + '-')
+        );
+      }
+
+      // מפה: fullName → רשימת אירועים שתואמים שם מלא
+      const fullNameMatchMap = {};
+      active.forEach(item => {
+        fullNameMatchMap[item.name] = allEvents.filter(e => eventMatchesFull(e, item.name));
+      });
+
+      // set של event IDs שכבר "שויכו" לשם מלא — לא זמינים לשם פרטי
+      const claimedByFullName = new Set(
+        Object.values(fullNameMatchMap).flat().map(e => e.id)
+      );
+
+      // ── STEP 2: חשב כל לקוח ──────────────────────────────────────────────
+      const clients = active.map(item => {
+        const fullName   = item.name;
+        const firstName  = item.name.split(' ')[0];
+        const purchased  = parseInt(item.column_values?.find(c => c.id === 'numeric_mky8ze04')?.text || '0') || 0;
+
+        const fullMatched = fullNameMatchMap[fullName] || [];
+
+        // firstName match — רק אם אין fullMatch לאותו לקוח,
+        // ורק אירועים שלא תפוסים על ידי fullName של לקוח אחר
+        const firstMatched = fullMatched.length === 0
+          ? allEvents.filter(e => {
+              if (claimedByFullName.has(e.id)) return false; // תפוס → דלג
+              return eventMatchesFirst(e, firstName);
+            })
+          : [];
+
+        const matched = [...fullMatched, ...firstMatched];
+
+        const done = matched.length;
+        const lastEvent = matched.sort((a, b) => new Date(b.start.dateTime) - new Date(a.start.dateTime))[0];
+        const last = lastEvent ? new Date(lastEvent.start.dateTime).toLocaleDateString('he-IL') : '';
+        const remaining = purchased > 0 ? purchased - done : null;
+        const alert = remaining !== null && remaining <= 2;
+
+        return { name: fullName, purchased, done, remaining, alert, last };
+      });
+
+      const doneTotal = clients.reduce((s, c) => s + c.done, 0);
+
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, totalActive, doneTotal, clients }));
+
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  // ─── /stats ───────────────────────────────────────────────────────────────
+  // שכבת ספירה אחידה — מקור יחיד לכל המספרים בדשבורד
+  // מחזיר: leads, advCount, stepupCount, sold + doneTotal מאותם אירועי יומן
+  if (req.url?.startsWith('/stats')) {
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const from = url.searchParams.get('from');
+      const to   = url.searchParams.get('to');
+      const timeMin = from ? new Date(from) : new Date(new Date().getFullYear(), 0, 1);
+      const timeMax = to   ? new Date(to)   : new Date();
+      timeMax.setHours(23, 59, 59);
+
+      // מאנדיי + יומן במקביל
+      const [mondayData, calEvents] = await Promise.all([
+        getAllData(),
+        getCalendarData(timeMin, timeMax),
+      ]);
+
+      // סינון לפי טווח — תמיד לפי אותה פונקציה
+      function inRange(dateStr, col) {
+        if (!dateStr) return false;
+        const d = new Date(dateStr.replace(' ', 'T'));
+        return !isNaN(d) && d >= timeMin && d <= timeMax;
+      }
+
+      const gv = (item, col) => item.column_values?.find(c => c.id === col)?.text || '';
+
+      // לידים — לפי date_mm00ds06
+      // לידים מבורד לידים לפי date_mm00ds06
+      const leadsFromBoard = (mondayData.leads || []).filter(i => {
+        if (i._approxDate) return false;  // דלג על לידים עם תאריך משוער — נספרים רק תאריכי פנייה אמיתיים
+        const v = gv(i, 'date_mm00ds06');
+        return v && inRange(v);
+      });
+
+      // לידים מ-STEP-UP לפי created_at (אין date_mm00ds06)
+      const leadsFromStepup = (mondayData.stepup || []).filter(i => {
+        return inRange(i.created_at);
+      });
+
+      // לידים ממכירות לפי date_mm00jx0c
+      const leadsFromSales = (mondayData.sales || []).filter(i => {
+        const v = gv(i, 'date_mm00jx0c');
+        return v && inRange(v);
+      });
+
+      // לידים מליוויים לפי created_at
+      const leadsFromCoaching = (mondayData.coaching || []).filter(i => {
+        return inRange(i.created_at);
+      });
+
+      // איחוד — מניעת כפילויות לפי שם
+      const seenNames = new Set(leadsFromBoard.map(i => i.name.trim().toLowerCase()));
+      leadsFromStepup.forEach(i => {
+        const n = i.name.trim().toLowerCase();
+        if (!seenNames.has(n)) { seenNames.add(n); leadsFromBoard.push(i); }
+      });
+      leadsFromSales.forEach(i => {
+        const n = i.name.trim().toLowerCase();
+        if (!seenNames.has(n)) { seenNames.add(n); leadsFromBoard.push(i); }
+      });
+      leadsFromCoaching.forEach(i => {
+        const n = i.name.trim().toLowerCase();
+        if (!seenNames.has(n)) { seenNames.add(n); leadsFromBoard.push(i); }
+      });
+
+      const leads = leadsFromBoard;
+
+      // STEP-UP מאנדיי — לפי date4 (להשוואת חודשים)
+      const stepupMonday = (mondayData.stepup || []).filter(i => {
+        const v = gv(i, 'date4');
+        return v && inRange(v);
+      });
+
+      // מכירות — לפי date_mm00jx0c
+      const sales = (mondayData.sales || []).filter(i => {
+        const v = gv(i, 'date_mm00jx0c');
+        return v && inRange(v);
+      });
+      const sold = sales.filter(i => gv(i, 'deal_stage') === 'נמכר ליווי').length;
+
+      // נמכר ליווי לפי מקור — מעמודת color_mkvdnz23 בבורד מכירות
+      const soldBySource = {};
+      sales.filter(i => gv(i, 'deal_stage') === 'נמכר ליווי').forEach(i => {
+        let src = gv(i, 'color_mkvdnz23') || 'שונות';
+        if (src === 'Google' || src === 'Facebook') src = 'דף נחיתה פיסגה';
+        if (!soldBySource[src]) soldBySource[src] = 0;
+        soldBySource[src]++;
+      });
+
+      // יומן — כבר מסונן לפי timeMin/timeMax מהשרת
+      const advCount    = calEvents.filter(e => e.type === 'ייעוץ').length;
+      const stepupCount = calEvents.filter(e => e.type === 'step-up').length;
+      const serviceCount = calEvents.filter(e => e.type === 'שירות').length;
+      const coachingCount = calEvents.filter(e => e.type === 'ליווי').length;
+
+      // STEP-UP לפי מקור — מעמודת dropdown_mm3w3bgt ישירות
+      const stepupBySource = {};
+      stepupMonday.forEach(i => {
+        let src = gv(i, 'dropdown_mm3w3bgt') || 'שונות';
+        if (src === 'Google' || src === 'Facebook') src = 'דף נחיתה פיסגה';
+        if (!stepupBySource[src]) stepupBySource[src] = 0;
+        stepupBySource[src]++;
+      });
+
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({
+        ok: true,
+        range: { from: timeMin.toISOString(), to: timeMax.toISOString() },
+        leads: leads.length,
+        advCount,
+        stepupCount,
+        stepupMonday: stepupMonday.length,
+        stepupBySource,  // STEP-UP לפי מקור
+        soldBySource,    // נמכר ליווי לפי מקור
+        sold,
+        serviceCount,
+        coachingCount,
+      }));
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  // ─── /comm ────────────────────────────────────────────────────────────────
+  if (req.url?.startsWith('/comm')) {
+    try {
+      const allLeadGroups = ["topics", "group_mky8hb65", "group_mkvdf40s"]; // הסרנו group_mkvdgh99 = "לא רלוונטי"
+      const cols = ["lead_status", "date_mm00ds06", "pulse_log_mkvd2khb", "color_mkvd5y1g", "lead_phone"];
+      const itemsField = `id name created_at column_values(ids: ["lead_status", "date_mm00ds06", "pulse_log_mkvd2khb", "color_mkvd5y1g", "lead_phone"]) { id text } updates(limit: 20) { id body created_at }`;
+      const leadsQuery = `{
+        boards(ids: 9949694708) {
+          groups(ids: ${JSON.stringify(allLeadGroups)}) {
+            items_page(limit: 500) {
+              items {
+                ${itemsField}
+              }
+            }
+          }
+        }
+      }`;
+
+      const salesQueryComm = `{
+        boards(ids: 9949694887) {
+          groups(ids: ["topics"]) {
+            items_page(limit: 500) {
+              items {
+                id name created_at
+                column_values(ids: ["deal_stage","date_mm00jx0c","color_mkvdnz23","phone_mkvd9az"]) { id text }
+                updates(limit: 20) { id body created_at }
+              }
+            }
+          }
+        }
+      }`;
+      const stepupQueryComm = `{
+        boards(ids: 9950584665) {
+          items_page(limit: 500) {
+            items { id name }
+          }
+        }
+      }`;
+      const [mondayRes, salesResComm, stepupResComm] = await Promise.all([
+        fetchMonday(leadsQuery),
+        fetchMonday(salesQueryComm),
+        fetchMonday(stepupQueryComm),
+      ]);
+      const urlComm = new URL(req.url, 'http://localhost');
+      const days = parseInt(urlComm.searchParams.get('days') || '60');
+      const sinceDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+      const groups = mondayRes.data?.boards?.[0]?.groups || [];
+      const leadItemsRaw = groups.flatMap(g => g.items_page?.items || []);
+
+      // סנן החוצה מי שנמצא כבר בלוח StepUp — הם לא "נקבעה שיחה" אלא שלב הבא
+      // השוואה גמישה: שם מלא OR שם פרטי+שם משפחה ראשון (מונע אי-התאמה בגלל איות שונה)
+      const stepupItemsForComm = stepupResComm.data?.boards?.[0]?.items_page?.items || [];
+      const stepupFullNames = new Set(stepupItemsForComm.map(i => i.name.trim().toLowerCase()));
+      const stepupFirstLastNames = new Set(
+        stepupItemsForComm.map(i => {
+          const parts = i.name.trim().toLowerCase().split(/\s+/);
+          return parts.slice(0, 2).join(' '); // שם פרטי + שם משפחה ראשון
+        })
+      );
+      const leadItems = leadItemsRaw.filter(i => {
+        const full = i.name.trim().toLowerCase();
+        const firstLast = full.split(/\s+/).slice(0, 2).join(' ');
+        return !stepupFullNames.has(full) && !stepupFirstLastNames.has(firstLast);
+      });
+      const leadNames = new Set(leadItems.map(i => i.name.trim().toLowerCase()));
+
+      // שמות אנשים בלוח המכירות — לסימון תג "מכירות" על לידים קיימים
+      const salesRawItems = salesResComm.data?.boards?.[0]?.groups?.[0]?.items_page?.items || [];
+      const salesNames = new Set(salesRawItems.map(i => i.name.trim().toLowerCase()));
+      // גם השוואה לפי שם פרטי+משפחה (למקרה של "קרן" vs "קרן כהן")
+      const salesFirstNames = new Set(salesRawItems.map(i => i.name.trim().toLowerCase().split(/\s+/)[0]));
+
+      // סמן לידים קיימים שנמצאים גם במכירות — תג "מכירות"
+      const leadItemsTagged = leadItems.map(i => {
+        const full = i.name.trim().toLowerCase();
+        const first = full.split(/\s+/)[0];
+        const inSales = salesNames.has(full) || salesFirstNames.has(first);
+        return inSales ? { ...i, _fromSales: true } : i;
+      });
+
+      // אנשי מכירות שלא קיימים כלל בלידים — הוסף אותם
+      const salesOnlyItems = salesRawItems
+        .filter(i => !leadNames.has(i.name.trim().toLowerCase()))
+        .map(i => {
+          const gvS = (col) => i.column_values?.find(c => c.id === col)?.text || '';
+          return {
+            ...i,
+            _fromSales: true,
+            column_values: [
+              { id: 'lead_status', text: gvS('deal_stage') },
+              { id: 'date_mm00ds06', text: gvS('date_mm00jx0c') || i.created_at?.slice(0,10) },
+              { id: 'color_mkvd5y1g', text: gvS('color_mkvdnz23') },
+              { id: 'lead_phone', text: gvS('phone_mkvd9az') },
+            ],
+            updates: i.updates || [],
+          };
+        });
+
+      const items = [...leadItemsTagged, ...salesOnlyItems];
+
+      const leadsRaw = items.map(item => {
+        const gv = (col) => item.column_values?.find(c => c.id === col)?.text || '';
+        const dateStrOrig = gv('date_mm00ds06');  // תאריך פניה מקורית
+        const dateStrLog  = gv('pulse_log_mkvd2khb'); // תאריך יצירת הפריט הנוכחי
+        // תמיד נשתמש ב-pulse_log (תאריך הפריט הנוכחי) לקביעת הטווח
+        const leadDate = dateStrLog ? new Date(dateStrLog) : (dateStrOrig ? new Date(dateStrOrig) : new Date(item.created_at));
+        // פניה חוזרת: אם תאריך מקורי קיים ומוקדם ב-7+ ימים מהפריט הנוכחי
+        const _returning = dateStrOrig && dateStrLog && (new Date(dateStrLog) - new Date(dateStrOrig)) > 7 * 24 * 60 * 60 * 1000;
+        const isOutOfRange = leadDate < sinceDate;
+        const status = gv('lead_status');
+        const source = gv('color_mkvd5y1g');
+        const phone = gv('lead_phone');
+
+        const callUpdates = (item.updates || []).filter(u =>
+          u.body && (
+            u.body.includes('שיחה נענתה') ||
+            u.body.includes('שיחה לא נענתה') ||
+            u.body.includes('ניסיון שיחה') ||
+            u.body.includes('משך זמן')
+          )
+        );
+
+        let callStatus = 'לא טופל';
+        let lastCallDate = null;
+        let callCount = callUpdates.length;
+
+        // פעילות אחרונה = כל עדכון (שיחה או הערה ידנית)
+        const allUpdates = (item.updates || []).filter(u => u.body);
+        allUpdates.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        const lastAnyUpdate = allUpdates[0];
+        const lastActivityDate = lastAnyUpdate
+          ? new Date(lastAnyUpdate.created_at).toLocaleDateString('he-IL')
+          : null;
+        const lastNote = lastAnyUpdate && !callUpdates.includes(lastAnyUpdate)
+          ? lastAnyUpdate.body.slice(0, 120)
+          : null;
+
+        if (callUpdates.length > 0) {
+          callUpdates.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+          const last = callUpdates[0];
+          lastCallDate = new Date(last.created_at).toLocaleDateString('he-IL');
+          const body = last.body || '';
+
+          const isAnswer = body.includes('שיחה נענתה') && !body.includes('שיחה לא נענתה');
+          const isIncoming = body.includes('Caller is the Client');
+
+          let durationMin = 0;
+          const durMatch = body.match(/משך זמן[^\d]*(\d+):(\d+)/);
+          if (durMatch) {
+            durationMin = parseInt(durMatch[1]) + parseInt(durMatch[2]) / 60;
+          }
+
+          if (!isIncoming && isAnswer && durationMin >= 3) callStatus = 'טופל';
+          else if (!isIncoming && isAnswer && durationMin < 3) callStatus = 'שיחה קצרה';
+          else if (!isIncoming && !isAnswer) callStatus = 'לא ענה';
+          else if (isIncoming && isAnswer && durationMin >= 3) callStatus = 'טופל';
+          else if (isIncoming && isAnswer && durationMin < 3) callStatus = 'שיחה קצרה';
+          else if (isIncoming && !isAnswer) callStatus = 'פספסנו';
+        }
+
+        const BOOKED_STATUSES = ['נקבעה שיחה', 'פגישת StepUp', 'נמכר ליווי', 'רלוונטי-העבר למכירות'];
+        const hasBooked = BOOKED_STATUSES.includes(status);
+        if (callStatus === 'לא טופל' && hasBooked) callStatus = 'נקבעה שיחה';
+        // אם סטטוס מאנדיי מעיד על טיפול — עדכן
+        const mondayStatus = gv('lead_status') || '';
+        // "לא רלוונטי" / "לא נמכר" = סיום טיפול — דורס כל סטטוס אחר (גם שיחה קצרה/לא ענה)
+        if (['לא רלוונטי', 'לא נמכר'].includes(mondayStatus)) {
+          callStatus = 'טופל';
+        } else if (['נמכר ליווי', 'פגישת StepUp', 'נקבעה שיחה', 'רלוונטי-העבר למכירות', 'פולאו-אפ'].includes(mondayStatus)) {
+          if (callStatus === 'לא טופל') callStatus = 'טופל';
+        }
+
+        // ליד מחוץ לטווח: אם כבר טופל — הסתר.
+        // אם לא טופל אבל יש פעילות (שיחות/הערות) — הצג כ"פספסנו" כי ניסו לטפל ולא הסתיים.
+        // אם אין שום פעילות ואין סטטוס — ליד ישן שנשכח ב-Monday, הסתר.
+        if (isOutOfRange) {
+          if (callStatus !== 'לא טופל') return null;
+          const hasAnyActivity = callCount > 0 || (allUpdates.length > 0);
+          if (!hasAnyActivity) return null;
+          callStatus = 'פספסנו';
+        }
+
+        return {
+          id: item.id,
+          name: item.name,
+          status,
+          source,
+          leadDate: leadDate.toLocaleDateString('he-IL'),
+          leadDateRaw: leadDate.getTime(),
+          phone,
+          callCount,
+          callStatus,
+          lastCallDate: lastActivityDate || lastCallDate,
+          lastNote,
+          hasBooked,
+          fromSales: !!item._fromSales,
+          returning: !!_returning,
+        };
+      });
+
+      const leads = leadsRaw.filter(l => l !== null);
+      // FIX: מיון לפי timestamp — לא לפי string מפורמט (שגרם לבעיות)
+      leads.sort((a, b) => b.leadDateRaw - a.leadDateRaw);
+
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, leads }));
+
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+
+  // ─── /journey ─────────────────────────────────────────────────────────────
+  // מסע הליד: פנייה → שיחות → ייעוץ → STEP-UP → רכישה
+  if (req.url?.startsWith('/journey')) {
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const from = url.searchParams.get('from') || new Date(new Date().getFullYear(), 4, 1).toISOString().slice(0,10); // מאי 2026
+      const to   = url.searchParams.get('to')   || new Date().toISOString().slice(0,10);
+      const timeMin = new Date(from);
+      const timeMax = new Date(to); timeMax.setHours(23,59,59);
+
+      // שלוף לידים + updates במקביל עם STEP-UP + מכירות
+      const leadsQuery = `{
+        boards(ids: 9949694708) {
+          items_page(limit: 500) {
+            items {
+              id name created_at
+              column_values(ids: ["lead_status","date_mm00ds06","color_mkvd5y1g","lead_phone"]) { id text }
+              updates(limit: 30) { id body created_at }
+            }
+          }
+        }
+      }`;
+      const stepupQuery = `{
+        boards(ids: 9950584665) {
+          items_page(limit: 500) {
+            items {
+              id name created_at
+              column_values(ids: ["date4","lead_status","dropdown_mm3w3bgt","lead_phone","status"]) { id text }
+              updates(limit: 30) { id body created_at }
+            }
+          }
+        }
+      }`;
+      // שלוף גם קבוצת "נמכר ליווי" מבורד STEP-UP
+      const stepupSoldQuery = `{
+        boards(ids: 9950584665) {
+          groups(ids: ["group_mkvdgsnn"]) {
+            items_page(limit: 500) {
+              items {
+                id name created_at
+                column_values(ids: ["date4","lead_status","dropdown_mm3w3bgt","lead_phone","status","date_mm00jx0c"]) { id text }
+              }
+            }
+          }
+        }
+      }`;
+      const salesQuery = `{
+        boards(ids: 9949694887) {
+          items_page(limit: 500) {
+            items {
+              id name created_at
+              column_values(ids: ["deal_stage","date_mm00jx0c","color_mkvdnz23","phone_mkvd9az"]) { id text }
+            }
+          }
+        }
+      }`;
+
+      const [leadsRes, stepupRes, salesRes, stepupSoldRes, calEventsRaw] = await Promise.all([
+        fetchMonday(leadsQuery),
+        fetchMonday(stepupQuery),
+        fetchMonday(salesQuery),
+        fetchMonday(stepupSoldQuery),
+        getCalendarData(timeMin, timeMax),
+      ]);
+
+      const gv = (item, col) => item.column_values?.find(c => c.id === col)?.text || '';
+
+      // סנן לידים מבורד לידים לפי טווח
+      const allLeads = leadsRes.data?.boards?.[0]?.items_page?.items || [];
+      const leadsFiltered = allLeads.filter(item => {
+        const v = gv(item, 'date_mm00ds06');
+        const d = v ? new Date(v) : new Date(item.created_at);
+        return d >= timeMin && d <= timeMax;
+      });
+
+      // הוסף פריטים מ-STEP-UP שלא קיימים בלידים (לפי שם)
+      const stepupItemsAll = stepupRes.data?.boards?.[0]?.items_page?.items || [];
+      const existingNames = new Set(leadsFiltered.map(i => i.name.trim().toLowerCase()));
+      const stepupOnlyItems = stepupItemsAll.filter(item => {
+        const nameL = item.name.trim().toLowerCase();
+        if (existingNames.has(nameL)) return false; // כבר קיים בלידים
+        // סנן לפי תאריך פגישה (date4) בטווח
+        const v = gv(item, 'date4');
+        const d = v ? new Date(v.replace(' ','T')) : new Date(item.created_at);
+        return d >= timeMin && d <= timeMax;
+      }).map(item => ({
+        // המר לפורמט של ליד
+        ...item,
+        _fromStepup: true,
+        column_values: [
+          ...item.column_values,
+          { id: 'date_mm00ds06', text: gv(item, 'date4') }, // תאריך פגישה כתאריך פנייה
+          { id: 'color_mkvd5y1g', text: gv(item, 'dropdown_mm3w3bgt') }, // מקור
+        ]
+      }));
+
+      const leads = [...leadsFiltered, ...stepupOnlyItems, ...salesOnlyItems];
+
+      // בנה מפות שם → נתונים
+      const stepupMap = {}; // שם מלא בלבד — מניעת התאמה שגויה לפי שם פרטי
+      stepupItemsAll.forEach(item => {
+        const d = gv(item, 'date4');
+        const date = d ? new Date(d.replace(' ','T')) : null;
+        stepupMap[item.name.trim().toLowerCase()] = { date, name: item.name };
+      });
+
+      // מכירות מבורד מכירות
+      const salesItems = salesRes.data?.boards?.[0]?.items_page?.items || [];
+      const salesMap = {}; // שם מלא בלבד — מניעת התאמה שגויה לפי שם פרטי
+      salesItems.forEach(item => {
+        const d = gv(item, 'date_mm00jx0c');
+        const stage = gv(item, 'deal_stage');
+        salesMap[item.name.trim().toLowerCase()] = { date: d ? new Date(d) : null, stage, name: item.name };
+      });
+
+      // הוסף אנשי מכירות שלא קיימים בלוח הלידים
+      const existingNamesForSales = new Set([...leadsFiltered, ...stepupOnlyItems].map(i => i.name.trim().toLowerCase()));
+      const salesOnlyItems = salesItems.filter(item => {
+        const nameL = item.name.trim().toLowerCase();
+        if (existingNamesForSales.has(nameL)) return false;
+        const d = gv(item, 'date_mm00jx0c');
+        const date = d ? new Date(d) : new Date(item.created_at);
+        return date >= timeMin && date <= timeMax;
+      }).map(item => ({
+        ...item,
+        _fromSales: true,
+        column_values: [
+          ...item.column_values,
+          { id: 'date_mm00ds06', text: gv(item, 'date_mm00jx0c') || item.created_at?.slice(0,10) },
+          { id: 'color_mkvd5y1g', text: gv(item, 'color_mkvdnz23') },
+          { id: 'lead_phone', text: gv(item, 'phone_mkvd9az') },
+        ]
+      }));
+      // מכירות מבורד STEP-UP (קבוצת נמכר ליווי) — רק אם לא קיים כבר מבורד מכירות
+      const stepupSoldItems = stepupSoldRes.data?.boards?.[0]?.groups?.[0]?.items_page?.items || [];
+      stepupSoldItems.forEach(item => {
+        const nameL = item.name.trim().toLowerCase();
+        if (salesMap[nameL]) return; // כבר קיים מבורד מכירות — דלג
+        // תאריך רכישה = created_at של הפריט (מתי נוצר/הועבר לקבוצה)
+        // activity_logs לא נתמך ישירות ב-items, נשתמש ב-created_at כקירוב
+        let saleDate = new Date(item.created_at);
+        salesMap[nameL] = { date: saleDate, stage: 'נמכר ליווי', name: item.name };
+      });
+
+      // אירועי ייעוץ מיומן — מפה לפי שם
+      const consultEvents = calEventsRaw.filter(e => e.type === 'ייעוץ');
+      const consultMap = {};
+      consultEvents.forEach(e => {
+        const key = e.client.trim().toLowerCase();
+        if (!consultMap[key]) consultMap[key] = [];
+        consultMap[key].push(e.start);
+      });
+
+      // בנה מסע לכל ליד
+      const journey = leads.map(item => {
+        const name = item.name;
+        const nameL = name.trim().toLowerCase();
+        const firstL = name.trim().split(' ')[0].toLowerCase();
+        const status = gv(item, 'lead_status');
+        const source = gv(item, 'color_mkvd5y1g');
+        const phone  = gv(item, 'lead_phone');
+        const dateStr = gv(item, 'date_mm00ds06');
+        const leadDate = dateStr ? new Date(dateStr) : new Date(item.created_at);
+
+        // שיחות מ-updates
+        const callUpdates = (item.updates || []).filter(u =>
+          u.body && (u.body.includes('שיחה נענתה') || u.body.includes('שיחה לא נענתה') || u.body.includes('ניסיון שיחה'))
+        );
+        callUpdates.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+        const calls = callUpdates.map(u => {
+          const body = u.body || '';
+          const answered = body.includes('שיחה נענתה') && !body.includes('שיחה לא נענתה');
+          const incoming = body.includes('Caller is the Client');
+          let dur = 0;
+          const m = body.match(/משך זמן[^\d]*(\d+):(\d+)/);
+          if (m) dur = parseInt(m[1]) + parseInt(m[2])/60;
+          return { date: new Date(u.created_at).toLocaleDateString('he-IL'), answered, incoming, dur: Math.round(dur) };
+        });
+
+        // ייעוץ מיומן
+        const consultDates = (consultMap[nameL] || [])
+          .map(d => new Date(d).toLocaleDateString('he-IL'));
+
+        // STEP-UP — מהיומן בלבד (אמין יותר מהבורד — פגישות מבוטלות לא מופיעות)
+        const calStepup = calEventsRaw.filter(e =>
+          e.type === 'step-up' &&
+          (e.client.trim().toLowerCase() === nameL ||
+           e.client.trim().toLowerCase() === name.trim().split(' ')[0].toLowerCase())
+        );
+        const su = calStepup.length > 0
+          ? { date: new Date(calStepup[0].start), name }
+          : null;
+
+        // רכישה — שם מלא בלבד
+        const sale = salesMap[nameL] || null;
+        const sold = sale?.stage === 'נמכר ליווי';
+
+        return {
+          id: item.id,
+          name,
+          phone,
+          source: source === 'Google' || source === 'Facebook' ? 'דף נחיתה פיסגה' : source,
+          leadDate: leadDate.toLocaleDateString('he-IL'),
+          leadDateRaw: leadDate.getTime(),
+          status,
+          calls,        // מערך שיחות
+          callCount: calls.length,
+          consult: consultDates,       // תאריכי ייעוץ
+          stepup: su ? su.date?.toLocaleDateString('he-IL') : null,
+          sold,
+          saleDate: sale?.date?.toLocaleDateString('he-IL') || null,
+          fromSales: !!item._fromSales,
+        };
+      });
+
+      journey.sort((a,b) => b.leadDateRaw - a.leadDateRaw);
+
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, journey }));
+
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  // ─── /debug-leads
+  if (req.url?.startsWith('/debug-leads')) {
+    try {
+      const items = await fetchAllItems(9949694708, ['lead_status', 'date_mm00ds06']);
+      const june = items.filter(i => {
+        const v = (i.column_values?.find(c => c.id === 'date_mm00ds06')?.text || '');
+        return v.startsWith('2026-06');
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ total: items.length, june: june.length, juneNames: june.map(i => i.name) }));
+    } catch(e) {
+      res.writeHead(500); res.end(JSON.stringify({ error: e.message }));
+    }
+    return;
+  }
+
+  // ─── /health ──────────────────────────────────────────────────────────────
+  if (req.url === '/health') { res.writeHead(200); res.end('OK'); return; }
+
+  // ─── /test-activity ───────────────────────────────────────────────────────
+  if (req.url === '/test-activity') {
+    try {
+      const q = `{
+        boards(ids: 9949694708) {
+          items_page(limit: 3) {
+            items {
+              id name
+              activity_logs(limit: 10) {
+                id event data created_at
+              }
+            }
+          }
+        }
+      }`;
+      const r = await fetchMonday(q);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, data: r.data }, null, 2));
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  // ─── index.html ───────────────────────────────────────────────────────────
+  try {
+    const html = fs.readFileSync(path.join('/opt/render/project/src', 'index.html'), 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(html);
+  } catch(e) {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Error reading index.html: ' + e.message);
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`CWD: ${process.cwd()}`);
+  console.log(`__dirname: ${__dirname}`);
+  console.log(`Calendar credentials: ${CALENDAR_CREDS ? 'loaded' : 'MISSING'}`);
+});
