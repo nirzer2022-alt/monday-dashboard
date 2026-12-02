@@ -575,7 +575,7 @@ async function commTab(days){
         '<col style="width:120px">'+  /* שם */
         '<col style="width:108px">'+  /* טלפון */
         '<col style="width:84px">'+   /* תאריך פנייה */
-        '<col style="width:90px">'+   /* מקור */
+        '<col style="width:120px">'+  /* מקור */
         '<col style="width:48px">'+   /* שיחות */
         '<col style="width:84px">'+   /* שיחה אחרונה */
         '<col style="width:200px">'+  /* הערה אחרונה */
@@ -605,7 +605,7 @@ async function commTab(days){
         '<td style="'+tdBase+'font-weight:600;padding:9px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(l.returning?'<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 4px;border-radius:4px;font-weight:600;margin-left:3px">↩</span>':'')+l.name+'</td>'+
         '<td style="'+tdBase+'color:var(--text2);direction:ltr;text-align:right;padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.phone||'—')+'</td>'+
         '<td style="'+tdBase+'color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+l.leadDate+'</td>'+
-        '<td style="'+tdBase+'padding:9px 6px"><span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82px;display:inline-block">'+(l.source||'—')+'</span></td>'+
+        '<td style="'+tdBase+'padding:9px 6px"><span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px;display:inline-block">'+(l.source||'—')+'</span></td>'+
         '<td style="'+tdBase+'text-align:center;font-weight:700;padding:9px 6px">'+l.callCount+'</td>'+
         '<td style="'+tdBase+'color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.lastCallDate||'—')+'</td>'+
         '<td style="'+tdBase+'padding:9px 6px;max-width:0">'+noteCell+'</td>'+
