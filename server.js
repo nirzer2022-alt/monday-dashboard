@@ -762,7 +762,7 @@ const server = http.createServer(async (req, res) => {
           ? new Date(lastAnyUpdate.created_at).toLocaleDateString('he-IL')
           : null;
         const lastNote = lastAnyUpdate && !callUpdates.includes(lastAnyUpdate)
-          ? lastAnyUpdate.body.slice(0, 120)
+          ? lastAnyUpdate.body.replace(/[\r\n]+/g, ' ').trim().slice(0, 120)
           : null;
 
         if (callUpdates.length > 0) {
