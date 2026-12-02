@@ -569,24 +569,48 @@ async function commTab(days){
       '<div class="mc"><div class="mc-label">פספסנו</div><div class="mc-value" style="color:#dc2626">'+missed+'</div><div style="font-size:11px;color:#9ca3af">'+(total>0?Math.round(missed/total*100):0)+'%</div></div>'+
       '<div class="mc"><div class="mc-label">טופל</div><div class="mc-value c-green">'+handled+'</div><div style="font-size:11px;color:#9ca3af">'+(total>0?Math.round(handled/total*100):0)+'%</div></div>'+
       '</div>'+
-      '<div class="card"><div class="card-title">מעקב טיפול בליד נכנס</div>'+
-      '<table><tr><th>שם</th><th>טלפון</th><th>תאריך פנייה</th><th>מקור</th>'+
-      '<th style="text-align:center">שיחות</th><th>שיחה אחרונה</th><th style="text-align:center">סטטוס</th></tr>';
-    filteredLeads.forEach(function(l){
+      '<div class="card" style="padding:0"><div class="card-title" style="padding:14px 16px 10px">מעקב טיפול בליד נכנס</div>'+
+      '<div style="overflow-x:auto"><table style="table-layout:fixed;width:100%">'+
+      '<colgroup>'+
+        '<col style="width:120px">'+  /* שם */
+        '<col style="width:108px">'+  /* טלפון */
+        '<col style="width:84px">'+   /* תאריך פנייה */
+        '<col style="width:90px">'+   /* מקור */
+        '<col style="width:48px">'+   /* שיחות */
+        '<col style="width:84px">'+   /* שיחה אחרונה */
+        '<col style="width:200px">'+  /* הערה אחרונה */
+        '<col style="width:90px">'+   /* סטטוס */
+      '</colgroup>'+
+      '<thead style="background:var(--bg2)"><tr>'+
+        '<th style="padding:8px 10px">שם</th>'+
+        '<th style="padding:8px 6px">טלפון</th>'+
+        '<th style="padding:8px 6px">תאריך</th>'+
+        '<th style="padding:8px 6px">מקור</th>'+
+        '<th style="padding:8px 6px;text-align:center">שיחות</th>'+
+        '<th style="padding:8px 6px">שיחה אחרונה</th>'+
+        '<th style="padding:8px 6px">הערה אחרונה</th>'+
+        '<th style="padding:8px 10px;text-align:center">סטטוס</th>'+
+      '</tr></thead><tbody>';
+    filteredLeads.forEach(function(l, idx){
       var sc=statusColor[l.callStatus]||'';
+      var rowBg = idx%2===1 ? 'background:var(--bg2)' : '';
       var statusCell = l.fromSales
         ? '<span class="badge" style="background:#ede9fe;color:#7c3aed">מכירות</span>'
         : '<span class="badge" style="'+sc+'">'+l.callStatus+'</span>';
-      html+='<tr>'+
-        '<td style="font-weight:600">'+(l.returning?'<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 5px;border-radius:4px;font-weight:600;margin-left:4px">↩ חוזר</span>':'')+l.name+'</td>'+
-        '<td style="color:var(--text2);direction:ltr;text-align:right">'+(l.phone||'—')+'</td>'+
-        '<td style="color:var(--text2)">'+l.leadDate+'</td>'+
-        '<td><span class="badge" style="background:#dbeafe;color:#1d4ed8">'+(l.source||'—')+'</span></td>'+
-        '<td style="text-align:center;font-weight:700">'+l.callCount+'</td>'+
-        '<td style="color:var(--text2);max-width:180px">'+(l.lastCallDate||'—')+(l.lastNote?'<br><span style="font-size:11px;color:var(--text2);white-space:normal;line-height:1.4">'+l.lastNote+'</span>':'')+'</td>'+
-        '<td style="text-align:center">'+statusCell+'</td></tr>';
+      var noteCell = l.lastNote
+        ? '<span title="'+l.lastNote.replace(/"/g,'&quot;')+'" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;font-size:12px;color:var(--text2)">'+l.lastNote+'</span>'
+        : '<span style="color:var(--text3)">—</span>';
+      html+='<tr style="border-top:1px solid var(--border);'+rowBg+'">'+
+        '<td style="font-weight:600;padding:9px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(l.returning?'<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 4px;border-radius:4px;font-weight:600;margin-left:3px">↩</span>':'')+l.name+'</td>'+
+        '<td style="color:var(--text2);direction:ltr;text-align:right;padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.phone||'—')+'</td>'+
+        '<td style="color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+l.leadDate+'</td>'+
+        '<td style="padding:9px 6px"><span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82px;display:inline-block">'+(l.source||'—')+'</span></td>'+
+        '<td style="text-align:center;font-weight:700;padding:9px 6px">'+l.callCount+'</td>'+
+        '<td style="color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.lastCallDate||'—')+'</td>'+
+        '<td style="padding:9px 6px;vertical-align:top">'+noteCell+'</td>'+
+        '<td style="text-align:center;padding:9px 10px">'+statusCell+'</td></tr>';
     });
-    html+='</table></div>';
+    html+='</tbody></table></div></div>';
     document.getElementById('content').innerHTML=html;
   }catch(e){
     document.getElementById('content').innerHTML='<div class="err">'+e.message+'</div>';
