@@ -598,17 +598,18 @@ async function commTab(days){
         ? '<span class="badge" style="background:#ede9fe;color:#7c3aed">מכירות</span>'
         : '<span class="badge" style="'+sc+'">'+l.callStatus+'</span>';
       var noteCell = l.lastNote
-        ? '<span title="'+l.lastNote.replace(/"/g,'&quot;')+'" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;font-size:12px;color:var(--text2)">'+l.lastNote+'</span>'
+        ? '<span title="'+l.lastNote.replace(/"/g,'&quot;')+'" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--text2)">'+l.lastNote+'</span>'
         : '<span style="color:var(--text3)">—</span>';
+      var tdBase = 'vertical-align:middle;';
       html+='<tr style="border-top:1px solid var(--border);'+rowBg+'">'+
-        '<td style="font-weight:600;padding:9px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(l.returning?'<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 4px;border-radius:4px;font-weight:600;margin-left:3px">↩</span>':'')+l.name+'</td>'+
-        '<td style="color:var(--text2);direction:ltr;text-align:right;padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.phone||'—')+'</td>'+
-        '<td style="color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+l.leadDate+'</td>'+
-        '<td style="padding:9px 6px"><span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82px;display:inline-block">'+(l.source||'—')+'</span></td>'+
-        '<td style="text-align:center;font-weight:700;padding:9px 6px">'+l.callCount+'</td>'+
-        '<td style="color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.lastCallDate||'—')+'</td>'+
-        '<td style="padding:9px 6px;vertical-align:top">'+noteCell+'</td>'+
-        '<td style="text-align:center;padding:9px 10px">'+statusCell+'</td></tr>';
+        '<td style="'+tdBase+'font-weight:600;padding:9px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(l.returning?'<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 4px;border-radius:4px;font-weight:600;margin-left:3px">↩</span>':'')+l.name+'</td>'+
+        '<td style="'+tdBase+'color:var(--text2);direction:ltr;text-align:right;padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.phone||'—')+'</td>'+
+        '<td style="'+tdBase+'color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+l.leadDate+'</td>'+
+        '<td style="'+tdBase+'padding:9px 6px"><span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82px;display:inline-block">'+(l.source||'—')+'</span></td>'+
+        '<td style="'+tdBase+'text-align:center;font-weight:700;padding:9px 6px">'+l.callCount+'</td>'+
+        '<td style="'+tdBase+'color:var(--text2);padding:9px 6px;font-size:12px;white-space:nowrap">'+(l.lastCallDate||'—')+'</td>'+
+        '<td style="'+tdBase+'padding:9px 6px;max-width:0">'+noteCell+'</td>'+
+        '<td style="'+tdBase+'text-align:center;padding:9px 10px">'+statusCell+'</td></tr>';
     });
     html+='</tbody></table></div></div>';
     document.getElementById('content').innerHTML=html;
