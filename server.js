@@ -291,6 +291,8 @@ function classifyEvent(event) {
 
   return {
     id: event.id,
+    uid: event.iCalUID || event.id,
+    cal: event._cal || '',
     summary,
     client: namePart,
     type,
@@ -310,12 +312,22 @@ async function getCalendarData(timeMin, timeMax) {
     fetchAllCalendarEvents(token, CALENDAR_ID_STEPUP, timeMin, timeMax),
     fetchAllCalendarEvents(token, CALENDAR_ID_CONSULT, timeMin, timeMax),
   ]);
+  const tag = (items, cal) => (items || []).filter(e => e.status !== 'cancelled').map(e => ({ ...e, _cal: cal }));
   const events = [
-    ...(r1.items || []).filter(e => e.status !== 'cancelled'),
-    ...(r2.items || []).filter(e => e.status !== 'cancelled'),
-    ...(r3.items || []).filter(e => e.status !== 'cancelled'),
+    ...tag(r1.items, 'main'),
+    ...tag(r2.items, 'stepup'),
+    ...tag(r3.items, 'consult'),
   ];
-  return events.map(classifyEvent).filter(e => e !== null);
+  const classified = events.map(classifyEvent).filter(e => e !== null);
+  // הסרת כפילויות: אותו אירוע שמופיע ביותר מיומן אחד (אותו iCalUID, או אותו לקוח+שעה)
+  const seen = new Set();
+  return classified.filter(e => {
+    const k1 = 'u:' + e.uid;
+    const k2 = 'c:' + e.type + '|' + e.client.trim().toLowerCase() + '|' + e.start;
+    if (seen.has(k1) || seen.has(k2)) return false;
+    seen.add(k1); seen.add(k2);
+    return true;
+  });
 }
 
 // ─── HTTP Server ──────────────────────────────────────────────────────────────
@@ -481,6 +493,24 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ─── /debug-stepup ────────────────────────────────────────────────────────
+  // רשימת כל אירועי ה-STEP-UP שנספרו בטווח (לבדיקת ספירה): /debug-stepup?from=2026-12-01&to=2026-12-20
+  if (req.url?.startsWith('/debug-stepup')) {
+    try {
+      const u = new URL(req.url, 'http://localhost');
+      const timeMin = new Date(u.searchParams.get('from') || new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+      const timeMax = new Date(u.searchParams.get('to') || new Date()); timeMax.setHours(23,59,59);
+      const ev = (await getCalendarData(timeMin, timeMax)).filter(e => e.type === 'step-up');
+      const rows = ev.map(e => ({ date: e.date, client: e.client, summary: e.summary, cal: e.cal, start: e.start }));
+      const byClient = {};
+      rows.forEach(r => { const k = r.client.trim().toLowerCase(); byClient[k] = (byClient[k] || 0) + 1; });
+      const sameClientTwice = Object.keys(byClient).filter(k => byClient[k] > 1);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ count: rows.length, sameClientTwice, rows }, null, 2));
+    } catch(e) { res.writeHead(500); res.end(JSON.stringify({ error: e.message })); }
+    return;
+  }
+
   // ─── /stats ───────────────────────────────────────────────────────────────
   // שכבת ספירה אחידה — מקור יחיד לכל המספרים בדשבורד
   // מחזיר: leads, advCount, stepupCount, sold + doneTotal מאותם אירועי יומן
@@ -560,11 +590,27 @@ const server = http.createServer(async (req, res) => {
         const v = gv(i, 'date_mm00jx0c');
         return v && inRange(v);
       });
-      const sold = sales.filter(i => gv(i, 'deal_stage') === 'נמכר ליווי').length;
+      // נמכר ליווי — מקבוצת "נמכר ליווי" בבורד מכירות, לפי תאריך סגירה (ולא תאריך פנייה)
+      // אם אין תאריך סגירה — מועד העדכון האחרון של הפריט (כמו במסע)
+      const soldRes = await fetchMonday(`{
+        boards(ids: 9949694887) {
+          groups(ids: ["group_mm00znzx"]) {
+            items_page(limit: 500) {
+              items {
+                id name updated_at
+                column_values(ids: ["date_mkvd9jx","color_mkvdnz23"]) { id text }
+              }
+            }
+          }
+        }
+      }`);
+      const soldAll = soldRes.data?.boards?.[0]?.groups?.[0]?.items_page?.items || [];
+      const soldInRange = soldAll.filter(i => inRange(gv(i, 'date_mkvd9jx') || i.updated_at));
+      const sold = soldInRange.length;
 
       // נמכר ליווי לפי מקור — מעמודת color_mkvdnz23 בבורד מכירות
       const soldBySource = {};
-      sales.filter(i => gv(i, 'deal_stage') === 'נמכר ליווי').forEach(i => {
+      soldInRange.forEach(i => {
         let src = gv(i, 'color_mkvdnz23') || 'שונות';
         if (src === 'Google' || src === 'Facebook') src = 'דף נחיתה פיסגה';
         if (!soldBySource[src]) soldBySource[src] = 0;
