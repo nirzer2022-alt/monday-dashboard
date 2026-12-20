@@ -893,8 +893,9 @@ const server = http.createServer(async (req, res) => {
         boards(ids: 9949694887) {
           items_page(limit: 500) {
             items {
-              id name created_at
-              column_values(ids: ["deal_stage","date_mm00jx0c","color_mkvdnz23","phone_mkvd9az"]) { id text }
+              id name created_at updated_at
+              group { id }
+              column_values(ids: ["deal_stage","date_mm00jx0c","color_mkvdnz23","phone_mkvd9az","date_mkvd9jx","dropdown_mm00z8cb","lookup_mkvddf8v"]) { id text }
             }
           }
         }
@@ -939,8 +940,6 @@ const server = http.createServer(async (req, res) => {
         ]
       }));
 
-      const leads = [...leadsFiltered, ...stepupOnlyItems, ...salesOnlyItems];
-
       // בנה מפות שם → נתונים
       const stepupMap = {}; // שם מלא בלבד — מניעת התאמה שגויה לפי שם פרטי
       stepupItemsAll.forEach(item => {
@@ -955,7 +954,17 @@ const server = http.createServer(async (req, res) => {
       salesItems.forEach(item => {
         const d = gv(item, 'date_mm00jx0c');
         const stage = gv(item, 'deal_stage');
-        salesMap[item.name.trim().toLowerCase()] = { date: d ? new Date(d) : null, stage, name: item.name };
+        const closeD = gv(item, 'date_mkvd9jx');
+        const suD = gv(item, 'lookup_mkvddf8v');
+        salesMap[item.name.trim().toLowerCase()] = {
+          // תאריך רכישה = תאריך סגירה; אם ריק — מועד העדכון האחרון של הפריט
+          date: closeD ? new Date(closeD) : (item.updated_at ? new Date(item.updated_at) : null),
+          stage,
+          group: item.group?.id || '',
+          product: gv(item, 'dropdown_mm00z8cb'),
+          stepupDate: suD ? new Date(suD.split(',')[0].trim().replace(' ','T')) : null,
+          name: item.name
+        };
       });
 
       // הוסף אנשי מכירות שלא קיימים בלוח הלידים
@@ -976,6 +985,8 @@ const server = http.createServer(async (req, res) => {
           { id: 'lead_phone', text: gv(item, 'phone_mkvd9az') },
         ]
       }));
+      const leads = [...leadsFiltered, ...stepupOnlyItems, ...salesOnlyItems];
+
       // מכירות מבורד STEP-UP (קבוצת נמכר ליווי) — רק אם לא קיים כבר מבורד מכירות
       const stepupSoldItems = stepupSoldRes.data?.boards?.[0]?.groups?.[0]?.items_page?.items || [];
       stepupSoldItems.forEach(item => {
@@ -1032,13 +1043,15 @@ const server = http.createServer(async (req, res) => {
           (e.client.trim().toLowerCase() === nameL ||
            e.client.trim().toLowerCase() === name.trim().split(' ')[0].toLowerCase())
         );
-        const su = calStepup.length > 0
-          ? { date: new Date(calStepup[0].start), name }
-          : null;
-
         // רכישה — שם מלא בלבד
         const sale = salesMap[nameL] || null;
-        const sold = sale?.stage === 'נמכר ליווי';
+        // נמכר ליווי: לפי קבוצה בבורד מכירות (או סטטוס, כגיבוי)
+        const sold = sale?.group === 'group_mm00znzx' || sale?.stage === 'נמכר ליווי';
+        // StepUp: היומן הוא המקור הראשי; גיבוי — ליד בקבוצות "נמכרה פגישת StepUp" / "נמכר ליווי"
+        const suFromSales = sale && (sale.group === 'closed' || sold) ? sale.stepupDate : null;
+        const su = calStepup.length > 0
+          ? { date: new Date(calStepup[0].start), name }
+          : (suFromSales && !isNaN(suFromSales) ? { date: suFromSales, name } : null);
 
         return {
           id: item.id,
@@ -1053,7 +1066,8 @@ const server = http.createServer(async (req, res) => {
           consult: consultDates,       // תאריכי ייעוץ
           stepup: su ? su.date?.toLocaleDateString('he-IL') : null,
           sold,
-          saleDate: sale?.date?.toLocaleDateString('he-IL') || null,
+          product: sale?.product || '',
+          saleDate: sold ? (sale?.date?.toLocaleDateString('he-IL') || null) : null,
           fromSales: !!item._fromSales,
         };
       });
